@@ -38,11 +38,19 @@ try {
         quality: 94,
       });
   };
+  if (process.env.COMPACT)
+    await page.evaluateOnNewDocument(() => {
+      Object.defineProperty(navigator, "connection", {
+        value: { saveData: true },
+      });
+    });
   await page.setViewport({ width: 1280, height: 760 });
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
   await page.waitForSelector(".decoded", {
     timeout: process.env.VESTIGO_URL ? 150000 : 30000,
   });
+  if (process.env.COMPACT)
+    assert(await page.$eval("video", (v) => v.src.startsWith("blob:")));
   await sleep(1100);
   await shot("welcome");
   await page.click(".enter");

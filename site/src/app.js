@@ -468,7 +468,8 @@ async function analyse(file) {
     const data = new Uint8Array(160 * 160 * 3);
     for (let i = 0, j = 0; i < pixels.length; i++)
       if (i % 4 !== 3) data[j++] = pixels[i];
-    add("p", "Loading the model on this device…");
+    const loading = add("p", "Loading the model on this device…");
+    let loaded = 0;
     const offline = () =>
       fail(
         "The local model couldn’t load. Check your connection and try again.",
@@ -481,6 +482,14 @@ async function analyse(file) {
     job.onerror = offline;
     job.onmessage = async (e) => {
       if (job !== worker) return;
+      if (e.data.loaded) {
+        loaded += e.data.loaded;
+        clearTimeout(timer);
+        timer = setTimeout(offline, 90000);
+        loading.textContent =
+          "Loading on this device · " + (loaded / 1e6).toFixed(1) + " MB";
+        return;
+      }
       try {
         if (!e.data.scores) throw Error();
         const meta = await regions();

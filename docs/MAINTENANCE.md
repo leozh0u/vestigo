@@ -96,3 +96,21 @@ deployment commits in the release record.
   complete photorealism.
 - External APIs, browsers and dependencies can change. The automated checks
   and retained artifacts support future maintenance; they do not eliminate it.
+
+## Flight variants
+
+The production film runs for 555 frames at 24 fps. The browser chooses
+a smaller encode before playback when the manifest loads slowly, the device
+reports a low downlink or the visitor requests data saving. It buffers that
+version before starting. Both encodes use the same 144 screen poses. Run
+`COMPACT=1 npm run check:browser` after building to exercise the smaller
+version explicitly. Its resolution is 768 × 432. The default is 1280 × 720.
+
+`site/scripts/finish-film.py` takes the retained Blender passes and the city
+plates and writes the full film to `output/flight.mp4`. Generate the compact
+copy and first frame from that master before updating the two manifests.
+
+```sh
+ffmpeg -i output/flight.mp4 -vf scale=768:432 -c:v libx264 -threads 3 -preset slow -crf 26 -maxrate 1200k -bufsize 1700k -movflags +faststart -an output/compact.mp4
+ffmpeg -i output/flight.mp4 -frames:v 1 -q:v 2 output/cover.jpg
+```

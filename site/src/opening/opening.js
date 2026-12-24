@@ -29,6 +29,7 @@ export function startFlight({ motion, onClose, replay = false }) {
     video.pause();
     portal?.finish();
     root.remove();
+    if (video.src.startsWith("blob:")) URL.revokeObjectURL(video.src);
     video.removeAttribute("src");
     video.load();
     page.inert = canvas.inert = false;
@@ -148,9 +149,10 @@ export function startFlight({ motion, onClose, replay = false }) {
       else enter.firstChild.textContent = "Still loading ";
     }
   }, 500);
+  const fetchStart = performance.now();
   fetch("/opening/intro.json", { signal, cache: "no-cache" })
     .then((r) => r.json())
-    .then((data) => {
+    .then(async (data) => {
       if (closed) return;
       if (
         !/^\/opening\/intro-[a-f0-9]+\.mp4$/.test(data.src) ||
@@ -170,7 +172,36 @@ export function startFlight({ motion, onClose, replay = false }) {
       };
       frame();
       window.addEventListener("resize", frame, { signal });
-      video.src = data.src;
+      const connection = navigator.connection;
+      const slow =
+        performance.now() - fetchStart > 1250 ||
+        connection?.saveData ||
+        (connection?.downlink > 0 && connection.downlink < 9);
+      // Choose once, before playback. Never switch cameras mid-flight.
+      if (slow && /^\/opening\/compact-[a-f0-9]+\.mp4$/.test(data.compact)) {
+        const response = await fetch(data.compact, { signal });
+        if (!response.ok) throw Error();
+        const length = Number(response.headers.get("content-length"));
+        const reader = response.body.getReader();
+        const chunks = [];
+        let received = 0;
+        while (!closed) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.byteLength;
+          advanced = performance.now();
+          if (length > 0)
+            enter.firstChild.textContent =
+              "Loading " +
+              Math.min(99, Math.floor((100 * received) / length)) +
+              "% ";
+        }
+        if (closed) return;
+        video.src = URL.createObjectURL(
+          new Blob(chunks, { type: "video/mp4" }),
+        );
+      } else video.src = data.src;
     })
     .catch(finish);
   motion.addEventListener("change", finish, { signal });

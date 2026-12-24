@@ -87,6 +87,12 @@
       "bytes": 2730,
       "sha256": "66d139aae7f183826bb146b45430324429f37018d764ecca5c18b474943f311f",
       "tracked": true
+    },
+    {
+      "path": "opening/compact-193992b7b6.mp4",
+      "bytes": 2352855,
+      "sha256": "193992b7b662de9953c2cf355264d68f0afd30b8c360f86fab9e18ebe44e06eb",
+      "tracked": true
     }
   ]
 }
