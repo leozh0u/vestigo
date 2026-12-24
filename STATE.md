@@ -1,6 +1,8 @@
 # Vestigo · 25 December 2026
-Live baseline 1368bd6, Pages 2d17b56. Away cutoff 18:30 NZDT. No paid calls.
-- Checked · Sunrise orbit, loft, ironwork, new laptop, restored evidence layers and IBM Plex Mono. Third independent review passed after adjusting window shadows and ironwork. The room remains a 3D render.
-- Passed · Full and compact playback, mobile, landscape, replay, Skip, 24 recordings, local model, cancellation, error handling, 1008 screen projections. 546 frames per encode, identical track.
-- Offline · 468 passed, one live test skipped, five optional encoder tests excluded after stopping automatic download. Scripted demo and dry evaluation passed.
-- Open · Publish and verify live. Close own processes. Preserve unrelated render-window.mjs.
+Live at vestigo.earth. Main 0d8b014, Pages f56d81e. Both GitHub checks passed. Finished before 18:30 NZDT cutoff. No paid calls.
+
+- Published and checked · Sunrise flight through Manhattan, new fire escape, loft and laptop. Quiet IBM Plex Mono homepage, recorded coordinates and evidence, no tagline. Third independent review cleared the two lighting issues. This remains a 3D render.
+- Public verification · Exact HTML and manifest match. Full MP4 available. Compact playback reached the interactive globe, all 24 gallery entries appeared and a saved case opened. On-device analysis returned no clear region for the sample. No outgoing POSTs.
+- Local verification · Full and compact playback, mobile, landscape, replay, Skip, 24 recordings, cancellation, failure handling and 1008 projected screen poses passed.
+- Offline verification · 468 passed, one live test skipped, five optional encoder tests excluded after stopping an automatic weight download. Scripted demo and dry evaluation passed.
+- No open release steps. Preserve unrelated untracked site/scripts/render-window.mjs.
