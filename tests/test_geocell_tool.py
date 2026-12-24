@@ -35,6 +35,7 @@ def test_a_missing_image_comes_back_as_a_failed_result():
     assert result.error
 
 
+@pytest.mark.encoder_integration
 @needs_model
 def test_it_returns_cells_with_calibrated_probabilities():
     result = GeocellTool()(image_path="data/images/rural_7ee09e498b.jpg", top_k=3)
@@ -45,6 +46,7 @@ def test_it_returns_cells_with_calibrated_probabilities():
     assert all(0.0 <= c["probability"] <= 1.0 for c in cells)
 
 
+@pytest.mark.encoder_integration
 @needs_model
 def test_top_k_is_clamped():
     assert len(GeocellTool()(image_path="data/images/rural_7ee09e498b.jpg",
@@ -53,6 +55,7 @@ def test_top_k_is_clamped():
                              top_k=0).value["cells"]) == 1
 
 
+@pytest.mark.encoder_integration
 @needs_model
 def test_the_strength_ceiling_is_the_measured_probability():
     """The point of this tool. Every other evidence source in the project has a
@@ -70,6 +73,7 @@ def test_the_strength_ceiling_is_the_measured_probability():
     assert claim.supports[0].strength == pytest.approx(result.max_strength)
 
 
+@pytest.mark.encoder_integration
 @needs_model
 def test_it_cannot_support_a_claim_finer_than_a_region():
     result = GeocellTool()(image_path="data/images/rural_7ee09e498b.jpg")
@@ -81,6 +85,7 @@ def test_it_cannot_support_a_claim_finer_than_a_region():
     assert "capped from point" in claim.note
 
 
+@pytest.mark.encoder_integration
 @needs_model
 def test_its_cells_become_candidates_weighted_by_confidence():
     """A cell the classifier is barely backing should not compete with a guess
