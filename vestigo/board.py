@@ -684,7 +684,7 @@ class Board:
         # could locate a point. Capping rather than rejecting is the design
         # working: the answer survives at the granularity it can defend.
         reach = max((self.evidence[s.evidence_id].resolves_to
-                     for s in supports if s.supports), default=None)
+                     for s in supports if s.supports and s.strength > 0), default=None)
         capped_from = None
         if reach is not None and level > reach:
             capped_from, level = level, reach

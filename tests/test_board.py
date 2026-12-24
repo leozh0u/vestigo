@@ -426,6 +426,22 @@ def test_the_best_evidence_sets_the_reach():
     assert claim.level is Level.DISTRICT
 
 
+@pytest.mark.parametrize("strength,ceiling", [(0.0, 1.0), (1.0, 0.0)])
+def test_zero_strength_evidence_does_not_extend_the_reach(strength, ceiling):
+    board = Board("t")
+    country = board.add_evidence("observe", "country-level evidence",
+                                 resolves_to=Level.COUNTRY)
+    precise = board.add_evidence("place_lookup", "a point with no supporting weight",
+                                 resolves_to=Level.POINT, max_strength=ceiling)
+    claim = board.add_claim(
+        Level.POINT, "Mexico", point=MEXICO,
+        supports=[Support(country.id, 0.99), Support(precise.id, strength)])
+
+    assert board.confidence(claim) == pytest.approx(0.99)
+    assert board.resolve().answer.level is Level.COUNTRY
+    assert claim.level is Level.COUNTRY
+
+
 def test_refuting_evidence_does_not_extend_the_reach():
     """Evidence arguing against a claim should not license claiming finer."""
     board = Board("t")
