@@ -106,7 +106,8 @@ function flight(replay) {
   });
 }
 $("replay").onclick = () => flight(true);
-if (!motion.matches) flight(false);
+if (!motion.matches && !$("intro").hidden) flight(false);
+else $("intro").remove();
 
 function reset() {
   revision++;
@@ -476,7 +477,7 @@ async function analyse(file) {
       type: "module",
     });
     const job = worker;
-    timer = setTimeout(offline, 60000);
+    timer = setTimeout(offline, 180000);
     job.onerror = offline;
     job.onmessage = async (e) => {
       if (job !== worker) return;

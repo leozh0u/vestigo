@@ -1,5 +1,6 @@
 // Keep the frame-by-frame Blender pipeline independent from real-time playback.
 if (new URLSearchParams(location.search).has("render")) {
+  document.getElementById("intro").remove();
   const [{ Globe }, { installRenderMode }, { TraceLoader }] = await Promise.all(
     [
       import("./globe/globe.js"),

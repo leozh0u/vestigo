@@ -485,9 +485,7 @@ dialog::backdrop {
   width: var(--width, 100vw);
   height: auto;
   opacity: 0;
-  transition:
-    opacity 0.5s,
-    transform 1.15s cubic-bezier(0.3, 0, 0.2, 1);
+  transition: none;
   transform: translate(20vw, -3vh) scale(var(--scale));
 }
 .opening.decoded video {
@@ -874,4 +872,34 @@ nav button,
 
 .opening:has(.skip:focus-visible) .skip {
   outline: 2px solid var(--gold);
+}
+
+.opening video {
+  opacity: 1;
+  aspect-ratio: 16/9;
+  --width: max(100vw, 177.778vh);
+  --scale: 1;
+}
+.opening video:not([src]) {
+  width: min(108.5vw, 180vh);
+  transform: translate(20vw, -3vh);
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .opening video:not([src]) {
+    width: min(198.56vw, 101.59vh);
+    transform: translateY(-16vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #intro {
+    display: none;
+  }
+}
+.opening .enter:disabled {
+  opacity: 0.88;
+  cursor: progress;
+}
+
+.playing video {
+  transition: transform 1.15s cubic-bezier(0.3, 0, 0.2, 1);
 }

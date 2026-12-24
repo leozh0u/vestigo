@@ -2,23 +2,13 @@ import { ScreenPortal } from "./screen-portal.js";
 
 // One decoder owns the first frame, the flight and the moving screen track.
 // Never swap between a live globe and a different rendered Earth on entry.
+const template = document.getElementById("intro").cloneNode(true);
 export function startFlight({ motion, onClose, replay = false }) {
   const page = document.querySelector("#ui"),
     canvas = document.querySelector("#stage");
   const previous = document.activeElement;
-  const root = document.createElement("section");
-  root.className = "opening";
-  root.setAttribute("role", "dialog");
-  root.setAttribute("aria-modal", "true");
-  root.setAttribute("aria-label", "Flight to Manhattan");
-  root.innerHTML = `
-    <div class="film"><video muted playsinline preload="auto"></video></div>
-    <div class="titles">
-      <span class="eyebrow"><i></i> A study in geolocation</span>
-      <h1>Vestigo</h1>
-      <button class="primary enter">Start flight <span>↗</span></button>
-    </div>
-    <button class="skip">Skip intro <span>→</span></button>`;
+  const root = document.getElementById("intro") || template.cloneNode(true);
+  root.hidden = false;
   const video = root.querySelector("video"),
     enter = root.querySelector(".enter"),
     skip = root.querySelector(".skip");
@@ -52,6 +42,7 @@ export function startFlight({ motion, onClose, replay = false }) {
     started = true;
     const film = root.querySelector(".film");
     const offset = film.getBoundingClientRect().top;
+    if (video.readyState < 2) skip.firstChild.textContent = "Loading · Skip ";
     root.classList.add("playing");
     film.animate([{ translate: "0 " + offset + "px" }, { translate: "0 0" }], {
       duration: 850,
@@ -107,12 +98,34 @@ export function startFlight({ motion, onClose, replay = false }) {
     { signal },
   );
   video.onended = video.onerror = finish;
+  video.onwaiting = () => {
+    if (started) skip.firstChild.textContent = "Buffering · Skip ";
+  };
+  video.onplaying = () => {
+    skip.firstChild.textContent = "Skip intro ";
+  };
+  video.onprogress = () => {
+    advanced = performance.now();
+    if (!started && enter.disabled && video.buffered.length && video.duration) {
+      const percent = Math.floor(
+        (100 * video.buffered.end(video.buffered.length - 1)) / video.duration,
+      );
+      enter.firstChild.textContent = "Loading " + percent + "% ";
+    }
+  };
+  video.onloadedmetadata = () => {
+    if (!closed && !started) {
+      enter.disabled = false;
+      enter.firstChild.textContent = "Start flight ";
+    }
+  };
   video.onloadeddata = () => {
     if (closed) return;
     root.classList.add("decoded");
     enter.disabled = false;
+    enter.firstChild.textContent = "Start flight ";
 
-    if (replay) begin();
+    if (replay && !started) begin();
   };
   video.ontimeupdate = () => {
     if (!manifest) return;
@@ -130,7 +143,10 @@ export function startFlight({ motion, onClose, replay = false }) {
     ) {
       advanced = performance.now();
       lastTime = video.currentTime;
-    } else if (performance.now() - advanced > 14000) finish();
+    } else if (performance.now() - advanced > 14000) {
+      if (started) skip.firstChild.textContent = "Buffering · Skip ";
+      else enter.firstChild.textContent = "Still loading ";
+    }
   }, 500);
   fetch("/opening/intro.json", { signal, cache: "no-cache" })
     .then((r) => r.json())

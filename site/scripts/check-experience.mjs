@@ -30,7 +30,7 @@ try {
     )
       errors.push(req.method() + " " + req.url().split("?")[0]);
   });
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(process.env.VESTIGO_URL ? 120000 : 15000);
   const shot = async (name) => {
     if (process.env.SHOTS)
       await page.screenshot({
@@ -40,14 +40,16 @@ try {
   };
   await page.setViewport({ width: 1280, height: 760 });
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
-  await page.waitForSelector(".decoded", { timeout: 30000 });
+  await page.waitForSelector(".decoded", {
+    timeout: process.env.VESTIGO_URL ? 150000 : 30000,
+  });
   await sleep(1100);
   await shot("welcome");
   await page.click(".enter");
   for (const time of [1, 8, 14, 16.95, 18.85, 21.3, 22.47, 22.91]) {
     await page.waitForFunction(
       (t) => document.querySelector("video")?.currentTime >= t,
-      { timeout: 30000 },
+      { timeout: process.env.VESTIGO_URL ? 150000 : 30000 },
       time,
     );
     if (time >= 18) assert(await page.$(".opening-live-stage"));
@@ -105,7 +107,7 @@ try {
   await input.uploadFile(publicFile("regions.json"));
   await page.waitForSelector("#enlarge[hidden]");
   await input.uploadFile(publicFile(entries[0].photo.slice(1)));
-  await page.waitForSelector(".region", { timeout: 90000 });
+  await page.waitForSelector(".region", { timeout: 190000 });
   await shot("model");
   console.log(
     "Device result",
