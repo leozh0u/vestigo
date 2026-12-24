@@ -29,7 +29,6 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run check
-      # Only static files from a checksum-locked historical deployment.
-      # No model, map, rendering or generation service is called.
-      - run: npm run assets:fetch
+      # Verify the bundled assets offline.
+      - run: npm run assets:check
       - run: npm run build

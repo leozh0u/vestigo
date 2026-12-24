@@ -18,15 +18,14 @@ For the website:
 ```sh
 cd site
 npm ci --ignore-scripts
-npm run assets:fetch
 npm run assets:check
 npm run check
 npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-The asset fetch restores checksum-locked globe textures. It calls no model or map service and generates no
-new media. After the assets are present, the checks and build run locally.
+The asset check verifies the films, model and globe textures locally.
+The build needs no model or map service.
 
 Open the preview address printed by Vite, or use https://vestigo.earth.
 Close the preview and stop its server with Ctrl+C when finished. For a

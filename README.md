@@ -43,15 +43,15 @@ To run the website locally with Node 22 or newer:
 ```sh
 cd site
 npm ci --ignore-scripts
-npm run assets:fetch
+npm run assets:check
 npm run check
 npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-The film and browser model ship with the checkout. The asset fetch restores
-checksum-locked copies of the globe textures. It does not generate new media or call a model or map API.
-After restoration, the checks and build run locally. The harness defaults to
+The checkout includes the films, globe textures and browser model. The asset
+check verifies their hashes locally.
+After dependency installation, the checks and build run locally. The harness defaults to
 cache-only execution and refuses missing responses; new provider calls require
 an explicit `--live` choice. A scripted harness exercise is available with
 `python3 eval/harness.py --dry --max-images 1 --samples 1`.

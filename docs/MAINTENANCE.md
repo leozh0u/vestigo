@@ -23,7 +23,6 @@ Use Node 22 or newer for the website:
 ```sh
 cd site
 npm ci --ignore-scripts
-npm run assets:fetch
 npm run assets:check
 npm run check
 npm run build
@@ -31,9 +30,8 @@ npm run build
 npm run check:browser
 ```
 
-Dependency installation and the one-time asset fetch require network access.
-The asset fetch retrieves static files from a pinned historical deployment and
-verifies their hashes. It does not call inference or rendering services.
+Dependency installation requires network access. The checkout contains the
+presentation assets. The asset check verifies their hashes locally. It does not call inference or rendering services.
 Subsequent checks and builds need no credentials or paid calls.
 
 Optional classifier integration tests need locally retained checkpoints,
@@ -60,8 +58,8 @@ is a different path, using the retained image encoders and trained head.
 ## Presentation assets
 
 `site/presentation-assets.json` records the required movie and globe textures,
-the local weights and their hashes. Git holds the film and weights. A pinned
-historical deployment supplies the textures. The current
+the local weights and their hashes. Git holds both film variants, the weights and
+the textures. The current
 gallery's photographs and trace JSON are tracked source assets. Preserve their
 source and licence notices when changing the gallery.
 
