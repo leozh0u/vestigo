@@ -1,8 +1,9 @@
 # Vestigo · 25 December 2026
 
-Goal: a continuous cinematic entry into an interactive 3D photo atlas with private inference. No paid calls.
+Live at https://vestigo.earth. Release source c0d1f08, Pages 2d17b56. Build follow-up 706096a bundles the same verified textures and passed CI. No paid model calls. No pending deployment.
 
-- Integrated · WebGL Earth, 24 recorded cases with capture comparisons, browser model and a fix for zero-weight citations. Offline suite 458 passed, 16 skipped. Browser inference matched PyTorch within 0.000001 on one RGB crop.
-- Integrated · Relit native render passes and removed the baked-in screen. The second visual review passed after correcting duplicate content and phone aspect ratio. Checked all 555 frames for black intervals and tested 576 projections. Chromium covered desktop and phone playback, landscape, reduced motion, cancellation, replay, failed trace retry and missing WebGL.
-- Limits · The apartment is CGI. The 48-region model cleared its threshold on 1,381 of 6,493 held-out photos. The recorded investigations use a separate agent.
-- Next · Publish the checked build, verify the public site and close owned resources. Away cutoff 08:43 NZDT.
+- Film · Relit native render passes, masked the old display and retained one live page through the laptop zoom. Independent review passed after the screen fix. Local Chromium tested desktop, portrait, landscape, replay, reduced motion and a forced 17-second delay. Both films contain 555 frames. Projection checks covered 576 cases.
+- Website · Public Chromium ran the compact flight through the window into the interactive globe, opened a recorded case and analysed a real photo locally. No outgoing POSTs. All 24 records, cancellation, retry and missing WebGL were tested locally.
+- AI · A zero-strength citation cannot extend precision. Offline Python suite passed 458 tests with 16 optional skips. Browser scores matched PyTorch within 0.000001 on a fixed RGB crop. The 48-region model cleared threshold on 1,381 of 6,493 held-out photos, matching 62.5% there. The separate agent recordings are historical.
+- Limits · The apartment is CGI. Slow connections can take over a minute on first use. The full-size stream stalled on this connection. The compact path then passed live. Other browser engines remain unverified.
+- Next · Use docs/PRESENTING.md. No release action required.
