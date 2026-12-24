@@ -13,9 +13,16 @@ so the metric that matters is calibration rather than distance error.
 Every claim carries the tool result or the rule that produced it. A claim with
 nothing behind it does not count toward the answer.
 
-The site at **https://vestigo.earth** plays recorded investigations. It makes
-no model requests and costs nothing per visitor. The Python agent and trained
-geocell classifier are separate from that presentation.
+[Vestigo](https://vestigo.earth) runs a small vision model directly in the
+browser. Choose a street photograph to see three possible regions. The pixels
+stay on the device. The 24 gallery entries replay a separate Python agent.
+Open an investigation to compare the claim with the capture location, then
+inspect the evidence that led to the answer.
+
+The browser model identified the right region on 29.9% of 6,493 held-out
+photographs across 48 regions. It gave an answer above threshold on 1,381
+photos. Of those, 62.5% matched the region. The median distance to the region
+centre in that subset was 678 km. [Training and limits](docs/LEARNING.md#website-and-animation).
 
 ## Try it without spending
 
@@ -42,8 +49,8 @@ npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-The asset fetch restores checksum-locked copies of the published movie and
-globe textures. It does not generate new media or call a model or map API.
+The film and browser model ship with the checkout. The asset fetch restores
+checksum-locked copies of the globe textures. It does not generate new media or call a model or map API.
 After restoration, the checks and build run locally. The harness defaults to
 cache-only execution and refuses missing responses; new provider calls require
 an explicit `--live` choice. A scripted harness exercise is available with

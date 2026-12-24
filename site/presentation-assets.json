@@ -3,9 +3,10 @@
   "source": "https://raw.githubusercontent.com/leozh0u/vestigo/4024944add847d2fafd0bafcc4c2e2a883e3c5aa/",
   "files": [
     {
-      "path": "opening/intro-50968209df.mp4",
-      "bytes": 11958982,
-      "sha256": "50968209dfd1cdab1c426eda4e238f071a9860abe7cf8aa1d942b8914a96aaa3"
+      "path": "opening/intro-3ba8743b3a.mp4",
+      "bytes": 17533172,
+      "sha256": "3ba8743b3a287d02756175b95dc9f83ef9dc344e0d229c6e760660d09b659814",
+      "tracked": true
     },
     {
       "path": "textures/CREDIT.txt",
@@ -56,6 +57,36 @@
       "path": "textures/globe-rough.png",
       "bytes": 296844,
       "sha256": "2b2214178964f47095d846344cae9edb5c5384e4645d5f513408f69334695e05"
+    },
+    {
+      "path": "atlas.onnx",
+      "bytes": 4677931,
+      "sha256": "0685914b9b7c1136d8a291757d6ec4d8ef41ddfffbe98e03e3631d82144598b2",
+      "tracked": true
+    },
+    {
+      "path": "regions.json",
+      "bytes": 2404,
+      "sha256": "f6ef6c01a82a340908af1e1951fbaefc7ba9dbe7bfcc7db9a522be535a024edd",
+      "tracked": true
+    },
+    {
+      "path": "clouds.jpg",
+      "bytes": 965676,
+      "sha256": "fffd7f68d41b37274822150e54a6ef605af1d3ec35624d9f628c3b896bfa42ed",
+      "tracked": true
+    },
+    {
+      "path": "manrope.ttf",
+      "bytes": 164700,
+      "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+      "tracked": true
+    },
+    {
+      "path": "captures.json",
+      "bytes": 2730,
+      "sha256": "66d139aae7f183826bb146b45430324429f37018d764ecca5c18b474943f311f",
+      "tracked": true
     }
   ]
 }

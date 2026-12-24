@@ -1,7 +1,7 @@
 # Verification and maintenance
 
-Vestigo has two execution contexts. The public website is static and replays
-recorded investigations. The Python agent can call external models and tools
+Vestigo has two execution contexts. The public website is static and runs
+a local model alongside recorded investigations. The Python agent can call external models and tools
 when explicitly enabled. Presentation and verification should use the offline
 paths below.
 
@@ -27,6 +27,8 @@ npm run assets:fetch
 npm run assets:check
 npm run check
 npm run build
+# With Chrome for Testing installed, set CHROME to its executable path.
+npm run check:browser
 ```
 
 Dependency installation and the one-time asset fetch require network access.
@@ -58,7 +60,8 @@ is a different path, using the retained image encoders and trained head.
 ## Presentation assets
 
 `site/presentation-assets.json` records the required movie and globe textures,
-their hashes and the immutable deployment used to recover them. The current
+the local weights and their hashes. Git holds the film and weights. A pinned
+historical deployment supplies the textures. The current
 gallery's photographs and trace JSON are tracked source assets. Preserve their
 source and licence notices when changing the gallery.
 
@@ -83,8 +86,8 @@ deployment commits in the release record.
 
 ## Known boundaries
 
-- The gallery is curated recorded output, including refusals. It does not
-  accept arbitrary public image uploads or spend an API budget per visitor.
+- The gallery includes refusals. User-selected photos are decoded locally.
+  The worker downloads the model and WebAssembly runtime on demand.
 - A fresh paid vision/reasoning run is not part of offline verification.
 - Historic evaluation scores are not new results from the current hardening
   pass. Re-evaluation would require a separate approved inference budget.

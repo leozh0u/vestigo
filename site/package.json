@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "check": "node scripts/check-frontend.mjs && node scripts/check-screen-portal.mjs && node scripts/check-intro-guards.mjs",
     "assets:check": "node scripts/presentation-assets.mjs --check",
-    "assets:fetch": "node scripts/presentation-assets.mjs --fetch"
+    "assets:fetch": "node scripts/presentation-assets.mjs --fetch",
+    "check:browser": "node scripts/check-experience.mjs"
   },
   "devDependencies": {
     "puppeteer": "^25.10.0",
@@ -16,6 +17,7 @@
   },
   "dependencies": {
     "3d-tiles-renderer": "^0.5.2",
+    "onnxruntime-web": "^1.31.1",
     "three": "^0.181.0"
   },
   "allowScripts": {

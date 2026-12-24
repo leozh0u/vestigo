@@ -28,7 +28,7 @@ trace files, so its playback time is not model latency.
 | `vestigo/ledger.py` | Persistent project spending guard. | Explain the difference between one-run and monthly limits. |
 | `eval/harness.py` | Repeated runs, scoring, traces and reporting. | Explain why changing a prompt can invalidate cached responses. |
 | `ml/embed.py`, `ml/train.py` | Frozen image features and the learned classifier head. | Identify exactly which weights were trained. |
-| `site/src/main.js` | Connects the gallery, globe, trace player and opening. | Explain how recorded evidence becomes visible UI without a backend request. |
+| `site/src/app.js` | Connects the gallery, globe, trace player and opening. | Explain how recorded evidence becomes visible UI without a backend request. |
 
 ## Evidence is a contract
 
@@ -83,10 +83,37 @@ cannot justify a fine-grained claim.
 
 ## Website and animation
 
-Read `site/src/sequence/machine.js` and `player.js` before the rendering code.
-The state machine represents the page's interaction state; the player advances
-through a stored investigation. Obsolete asynchronous loads must not replace
-the user's latest selection.
+Start at `site/src/app.js`. Each selection cancels the previous request,
+terminates a pending inference worker and invalidates obsolete responses.
+Recorded steps come from the public trace files. The separate Choose a photo
+path centre-crops an image to 160 × 160 RGB pixels and passes it to
+`site/src/inference.js`. The worker runs ONNX Runtime Web on one CPU thread.
+Inspect the Network panel while selecting a file. The app requests model
+assets and region metadata. No request should contain the photo.
+
+### How the browser model learned
+
+`ml/browser.py` freezes MobileNetV3 Small and fits a two-layer classifier
+on 576 features. A hash of the sampling seed keeps each group together.
+There are 52,443 training photos, 6,364 for calibration and 6,493 for testing.
+Spherical k-means learns 48 centres from training coordinates alone. Each
+label means the nearest centre. Names describe the area around each centre.
+They have no administrative or political boundaries.
+
+Calibration selects the epoch, temperature and first score threshold with
+at least 100 retained photographs and 60% accuracy. See
+`site/public/regions.json` for results. Across all test photos the median
+distance was 1,890 km. About four in five photos fell below the threshold.
+Indoor shots and unfamiliar scenes can still give confident wrong answers.
+The tiny browser model and the historical SigLIP experiments use different
+cells and evaluation sets.
+
+To reproduce with the retained archive, use PyTorch, torchvision, NumPy,
+Pillow and ONNX. Put the torchvision MobileNetV3 Small IMAGENET1K_V1
+checkpoint (`mobilenet_v3_small-047dcff4.pth`) at `output/mobile.pth`.
+The trainer checks its hash. Run `python ml/browser.py`, then
+`python ml/browser.py --export`. Review the region names if centres change.
+Update the asset checksums together with the model and metrics.
 
 The intro is a rendered film. Its exported laptop-screen corners position the
 actual page in the filmed display. At the end, the page returns to its normal

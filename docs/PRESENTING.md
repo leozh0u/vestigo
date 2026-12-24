@@ -1,8 +1,8 @@
 # Presenting Vestigo
 
-The public site plays recorded investigations. Selecting a photograph does not
-send it to a model. The Python demo also runs without credentials or network
-access. Keep those distinctions explicit during a presentation.
+Choose a photo runs a model on your device. The numbered gallery replays
+investigations from a separate agent. Both routes work without an API key.
+The Python demo also runs without credentials or network access.
 
 ## Prepare
 
@@ -25,8 +25,7 @@ npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-The asset fetch restores checksum-locked copies of the existing published
-movie and globe textures. It calls no model or map service and generates no
+The asset fetch restores checksum-locked globe textures. It calls no model or map service and generates no
 new media. After the assets are present, the checks and build run locally.
 
 Open the preview address printed by Vite, or use https://vestigo.earth.
@@ -38,17 +37,21 @@ screen-share, use a browser window containing only the presentation.
 1. Play the introduction once. Explain that the apartment is a fictional set
    and the final laptop screen becomes the interactive page. Skip or Escape
    is available throughout; reduced-motion preferences bypass the film.
-2. Select the mosque photograph, the first example in the index. Follow the
+2. Choose a street scene from your device. Show the three scores and explain
+   why the first region needs at least 36% to clear the threshold. Open How
+   it works for the measured error.
+3. Select the mosque photograph, the first example in the index. Follow the
    observations, tool evidence and claim hierarchy through to its recorded
-   answer. The displayed answer is an output to inspect, not ground truth.
-3. Select an example that stops at country level, such as the thirteenth
+   answer. Then try the second photo. The recorded agent chose Maryland
+   with a high evidence score. The photograph was taken in Manhattan.
+4. Select an example that stops at country level, such as the thirteenth
    photograph. Explain what extra evidence a city claim would require.
-4. Select one of the last five examples, which declined to make a claim.
+5. Select one of the last five examples, which declined to make a claim.
    Show that declining is an ordinary result of the thresholds.
-5. Run `python3 -m vestigo.demo`, then `python3 -m vestigo.demo --scripted`.
+6. Run `python3 -m vestigo.demo`, then `python3 -m vestigo.demo --scripted`.
    The first displays a historical investigation. The second exercises the
    current Agent and Board using deliberately synthetic replies.
-6. Open `vestigo/agent.py`, `vestigo/board.py` and `vestigo/llm.py` to connect
+7. Open `vestigo/agent.py`, `vestigo/board.py` and `vestigo/llm.py` to connect
    the demonstration to the implementation. Use the learning guide for depth.
 
 ## The explanation to own

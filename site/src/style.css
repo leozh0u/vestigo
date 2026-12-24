@@ -1,1049 +1,877 @@
-/*
-  What it looks like. No logic, no content, only appearance.
-
-  The palette is one block of custom properties at the top and everything below
-  refers to it, so the whole look changes by editing this block rather than by
-  hunting hex codes. Swap these for whatever you settle on in Realtime Colors.
-
-  The register being aimed at is an instrument rather than a product: cold,
-  precise, mostly monochrome, with a single warm accent that only appears when
-  the system commits to something.
-*/
+@font-face {
+  font-family: Manrope;
+  src: url(/manrope.ttf);
+  font-weight: 200 800;
+  font-display: swap;
+}
 :root {
-  --void:    #06070a;   /* deepest, behind everything */
-  --steel:   #12151a;   /* panels */
-  --edge:    #232830;   /* hairlines */
-  --ink:     #e6e9ee;   /* text */
-  --ink-dim: #7d8792;   /* secondary */
-  --ink-faint:#4d545d;  /* tertiary */
-
-  --cold:    #2b6f9e;   /* the aurora the page sits in */
-  --live:    #6ee7a8;   /* the colour of a committed answer */
-  --warm:    #b8874a;   /* used sparingly, for a refusal */
-
-  --gap: 1rem;
-  /* The page's own margin. The examples strip reaches past it to the screen
-     edge and back, so it stops being a number written out twice. */
-  --pad: clamp(1.1rem, 3vw, 2.6rem);
-  --radius: 4px;              /* nearly square. Rounded corners read as app */
-
-  /* One typeface. The first version paired a display serif with a sans, which
-     is the house style of every AI product of the last two years and reads as
-     a template whatever is set in it. Size and weight carry the hierarchy
-     instead, which is more work and does not look like anyone else. */
-  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+  --ink: #f8f6ee;
+  --sub: #b6c1cd;
+  --gold: #ffc681;
+  --line: #ffffff30;
+  --pad: clamp(24px, 5vw, 100px);
+  --rail: clamp(80px, 12vh, 144px);
+  --foot: calc(var(--rail) + 104px);
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
-
-* { box-sizing: border-box; }
-
-html, body {
+* {
+  box-sizing: border-box;
+}
+body {
   margin: 0;
-  height: 100%;
-  /* The globe is dragged by listening on the page, so a drag must not start
-     selecting the text sitting on top of it. */
-  user-select: none;
-  -webkit-user-select: none;
-  background: var(--void);
+  background: #03070e;
   color: var(--ink);
-  font-family: var(--mono);
-  overflow: hidden;                    /* the globe fills the window */
-  -webkit-font-smoothing: antialiased;
-}
-
-/* --------------------------------------------------------------------------
-   The field
-
-   Four layers of readings at four scales, drifting at four speeds. Parallax
-   does the work: near text is larger and moves faster, far text is small and
-   almost still, and the eye takes the difference as distance. The globe sits
-   between them, so the page has a front and a back.
-
-   Content comes from src/ui/field.js, which reads it out of the traces.
-   -------------------------------------------------------------------------- */
-.field {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 120% 80% at 50% 40%, #0d1218 0%, #06070a 70%);
-}
-
-.field-layer {
-  position: absolute;
-  inset: -20%;
-  animation-name: drift;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-/* Alternate directions, so the layers slide across each other rather than
-   travelling as one sheet. */
-.field-layer[data-depth="2"],
-.field-layer[data-depth="4"] { animation-direction: reverse; }
-
-/* Translating a background image is work the compositor does on its own,
-   with no layout and no repaint. Slow, because the point is depth rather than
-   motion: at these speeds it is felt and not watched. */
-@keyframes drift {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-8%, 5%, 0); }
-}
-
-/* No .field-line rule any more: the text is painted into a background image
-   rather than written as elements. See src/ui/field.js for why. */
-
-/* The live lines. Six text nodes, which is nothing; the depth behind them is
-   painted images for the reason recorded in src/ui/field.js. */
-.field-typed { position: absolute; inset: 0; }
-.typed {
-  position: absolute;
-  white-space: nowrap;
-  font-family: var(--mono);
-  font-weight: 300;
-  letter-spacing: 0.04em;
-  color: #a8d8e8;
-  /* A ground behind the text, so a line crossing the lit limb of the globe
-     stays readable instead of disappearing into it. */
-  text-shadow: 0 0 12px var(--void), 0 1px 3px var(--void);
-}
-/* A cursor, so a line that is mid-word looks like it is being written rather
-   than truncated. */
-.typed::after {
-  content: "";
-  display: inline-block;
-  width: 0.5ch;
-  height: 1em;
-  margin-left: 0.3ch;
-  vertical-align: text-bottom;
-  background: currentColor;
-  animation: caret 1.1s steps(2) infinite;
-}
-@keyframes caret { 50% { opacity: 0; } }
-
-/* Film grain. A flat dark background reads as cheap because real darkness is
-   never uniform, and a few percent of noise is the difference between "dark
-   theme" and something that looks lit. */
-.grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.13;
-  background-image: url("data:image/svg+xml;utf8,\
-<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>\
-<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/>\
-</filter><rect width='200' height='200' filter='url(%23n)' opacity='0.5'/></svg>");
-  /* Static. It animated at 700ms steps, which recomposited the entire
-     viewport several times a second for a shimmer nobody consciously sees.
-     Grain is texture, not motion. */
-}
-
-.vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 46%,
-    transparent 30%,
-    color-mix(in srgb, var(--void) 78%, transparent) 74%,
-    var(--void) 100%);
-}
-
-#stage {
-  position: fixed;
-  inset: 0;
-  width: 100%; height: 100%;
-  display: block;
-  pointer-events: none;
-  z-index: 1;
-}
-
-#ui {
-  position: relative;
-  z-index: 2;
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  /*
-    One column, and it is allowed to be narrower than what is in it.
-
-    A grid track is min-content by default, so the row of photographs sized the
-    column to the full width of nine of them — 1143px on a 390px phone — and
-    the strip grew instead of scrolling. Nothing errored and nothing warned:
-    overflow:auto cannot scroll a box that has already been given room for all
-    of its contents.
-  */
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap);
-  padding: var(--pad);
-}
-
-/* --------------------------------------------------------------------------
-   Masthead
-   -------------------------------------------------------------------------- */
-.masthead {
-  /* One row now. The tagline and the footnote under it were both sentences
-     explaining what the page does, which is an admission that the page does
-     not show it. The examples and the receipt say the same thing by being it. */
-  display: grid;
-  justify-items: start;
-}
-
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--ink);
-  text-decoration: none;
-}
-.wordmark svg { color: #8fb3c9; flex: none; }
-.wordmark span {
-  font-family: var(--mono);
-  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
-  font-weight: 400;
-  line-height: 1;
-  /* Wide tracking on a monospace is what makes a word read as a mark rather
-     than as the first word of a sentence. It is the whole logotype: no
-     custom lettering, no gradient, no rounded container. */
-  letter-spacing: 0.34em;
-  text-indent: 0.34em;   /* the tracking adds space after the last letter too */
-}
-
-/* --------------------------------------------------------------------------
-   The middle row
-
-   It has to be allowed to be smaller than its contents. A grid row defaults to
-   min-content, so without min-height:0 a long evidence list pushes the row
-   taller than the screen and slides underneath the bar below it.
-   -------------------------------------------------------------------------- */
-.stack {
-  /* All three are needed. A grid row is min-content by default, so min-height
-     lets the row be shorter than its contents; overflow clips what is left;
-     and position:relative gives the children something to be bounded by.
-     Without the set, a long run of observations walks up over the masthead,
-     which is exactly what it did. */
-  min-height: 0;
-  overflow: hidden;
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--gap);
-}
-
-.evidence {
-  align-self: end;
-  /* Both are needed and neither is enough alone. A grid item defaults to a
-     minimum size of its content, so min-height:0 lets it be smaller than the
-     text inside it, and max-height stops a long run from growing the row past
-     the screen and spilling over the masthead. Without the pair, an eight-line
-     observation walks up over the wordmark. */
-  min-height: 0;
-  max-height: 100%;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.45rem;
-  max-width: 46ch;
-  font-family: var(--mono);
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: var(--ink);
-  /* The camera ends up over a lit continent, and grey monospace on pale green
-     is unreadable. A soft dark ground behind the column costs nothing and
-     works at every altitude, where tuning the text colour would not. */
-  padding: 0.9rem 1rem 0.9rem 0;
-  background: linear-gradient(to right,
-    color-mix(in srgb, var(--void) 82%, transparent) 0%,
-    color-mix(in srgb, var(--void) 74%, transparent) 62%,
-    transparent 100%);
-  text-shadow: 0 1px 4px var(--void);
-}
-.evidence .line {
-  /* Model output runs long. Three lines is enough to read and enough to stop
-     one verbose observation owning the screen. */
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  font:
+    500 16px/1.5 Manrope,
+    Arial,
+    sans-serif;
   overflow: hidden;
 }
-.evidence .line {
-  opacity: 0;
-  transform: translateY(8px);
-  animation: rise 480ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
-}
-/* Source and statement, on a fixed column, so the eye can run down the
-   sources without reading every line. A ragged left edge would make this a
-   paragraph; a column makes it a log. */
-.evidence .line {
-  display: grid;
-  grid-template-columns: 10ch minmax(0, 1fr);
-  gap: 0 1ch;
-}
-.evidence .line .who {
-  color: var(--ink-dim);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding-top: 0.18em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-@keyframes rise { to { opacity: 1; transform: none; } }
-
-/* --------------------------------------------------------------------------
-   The right column: the working, then the answer
-
-   Both live in the same column and only one is ever showing. The machinery is
-   what the run is doing; the receipt is what it concluded. Once there is a
-   conclusion the working is no longer the interesting thing, so it goes.
-   -------------------------------------------------------------------------- */
-.right {
-  display: grid;
-  align-content: end;
-  justify-items: end;
-  min-height: 0;
-  /* The two panels are separate objects and have to look it. Edge to edge they
-     read as one box with a rule through it, and a hairline of page showing
-     between two borders reads as a mistake rather than as a gap. Enough that
-     the background is plainly visible between them. */
-  gap: 1.15rem;
-}
-
-.machinery {
-  width: 19rem;
-  /* The panel keeps nine lines, and it has to keep the same height whether it
-     is holding nine or two. Otherwise the receipt underneath it walks up and
-     down the screen as the log fills, which is the sort of movement nobody can
-     name and everybody notices. */
-  min-height: 0;
-  padding: 0.85rem 0.95rem 0.75rem;
-  background: color-mix(in srgb, var(--steel) 88%, transparent);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  font-family: var(--mono);
-  opacity: 0;
-  transition: opacity 320ms ease;
-  pointer-events: none;
-}
-/*
-  Visible while it works, and still visible once it has finished.
-
-  It used to go to zero opacity on arrival, which left it holding its full
-  height as an invisible box: the receipt sat at the bottom with a screen of
-  empty space above it and no way to tell why.
-
-  Keeping it costs nothing and is the more honest ending anyway — the working
-  is what the receipt is a conclusion *from*, and hiding it the moment there is
-  an answer is the habit this whole page argues against. Dimmed, so the answer
-  is plainly the thing to read.
-
-  Still nothing before a run: an empty readout on a page nobody has asked
-  anything of is furniture.
-*/
-#ui[data-state="resolving"] .machinery { opacity: 1; }
-#ui[data-state="arrived"] .machinery { opacity: 0.55; }
-
-.mach-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.6rem;
-  letter-spacing: 0.16em;
-  color: var(--ink-faint);
-}
-.mach-percent {
-  color: var(--ink-dim);
-  letter-spacing: 0.06em;
-  transition: color 400ms ease;
-}
-/* Green the moment the world stops being all of it. The number going from
-   100.0% to something less is the single most important event on this panel. */
-.mach-narrowed { color: var(--live); }
-
-.mach-grid {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 0.5rem 0 0.65rem;
-  /* One pixel per 4-degree cell, scaled up. Not smoothed: interpolating
-     between cells draws a soft gradient that implies a resolution the
-     computation does not have. */
-  image-rendering: pixelated;
-  border-radius: 1px;
-}
-
-.mach-log {
-  display: grid;
-  gap: 1px;
-  font-size: 0.58rem;
-  line-height: 1.45;
-  color: var(--ink-dim);
-  /* Nine lines at 1.45 plus the gaps between them. Fixed, so the panel does
-     not grow as the log fills and shove the receipt down the screen. */
-  height: calc(9 * 0.58rem * 1.45 + 8px);
-  align-content: end;
-  overflow: hidden;
-}
-.mach-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
-  white-space: nowrap;
-  animation: machIn 200ms ease both;
-}
-.mach-k { overflow: hidden; text-overflow: ellipsis; }
-.mach-v { color: var(--ink-faint); flex: none; }
-/* The four kinds are told apart by the value, not by a badge. A row of
-   coloured labels down the left is a legend nobody reads. */
-.mach-cand .mach-v { color: #8fb3c9; }
-.mach-con  .mach-v { color: var(--live); }
-.mach-claim .mach-k { color: var(--ink); }
-.mach-ref  .mach-v { color: var(--warm); }
-
-@keyframes machIn {
-  from { opacity: 0; transform: translateX(6px); }
-  to   { opacity: 1; transform: none; }
-}
-
-/*
-  Short windows.
-
-  The working and the conclusion both live in the right column and both want to
-  be at the bottom of it. On a 760px laptop the pair is about 530px against a
-  446px column, so the machinery was clipped by eighty-five pixels at the top:
-  its map lost its northern edge to an invisible boundary.
-
-  The log is the part that can go. The map and the percentage are the reading;
-  the log is the detail behind it, and on a screen with no room the reading is
-  what should survive.
-*/
-@media (max-height: 880px) {
-  .mach-log { height: calc(5 * 0.58rem * 1.45 + 4px); }
-}
-@media (max-height: 780px) {
-  .mach-log { display: none; }
-  .mach-count { margin-top: 0.15rem; }
-}
-
-.mach-count {
-  margin-top: 0.6rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--edge);
-  font-size: 0.55rem;
-  letter-spacing: 0.12em;
-  color: var(--ink-faint);
-}
-
-.receipt {
-  align-self: end;
-  justify-self: end;
-  min-width: 20rem;
-  max-width: 26rem;
-  padding: 1.1rem 1.25rem;
-  background: color-mix(in srgb, var(--steel) 94%, transparent);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  /* No backdrop-filter. Blurring what is behind an element forces the
-     compositor to read the WebGL framebuffer back to the CPU every frame, and
-     four of these on one page took it to about one frame a second. A solid
-     panel at high opacity looks near enough and costs nothing. */
-  animation: rise 520ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-.receipt[hidden] { display: none; }
-.receipt .level {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--live);
-}
-.receipt.refused .level { color: var(--warm); }
-.receipt .value {
-  margin-top: 0.45rem;
-  font-family: var(--mono);
-  /* The apex of the page. One typeface only works when weight and size carry
-     the hierarchy on their own, so the range has to be wide: this is roughly
-     2.5x the evidence log beneath it and two weights heavier. Hovering
-     everything around one size is what makes a single-font page look flat. */
-  font-size: 1.35rem;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-.receipt dl {
-  margin: 1rem 0 0;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--edge);
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.4rem 1.25rem;
-  font-size: 0.76rem;
-}
-.receipt dt {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
-}
-.receipt dd {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: var(--ink);
-}
-/* A confidence bar behind each row, so the number is also a length. */
-/* The confidence as a length as well as a number. 88% and 31% are both two
-   digits and read as equivalent at a glance; the bar is what makes them not.
-   Drawn on a track, so a low number is visibly short of something rather than
-   just small. */
-.receipt dd .bar {
-  display: block;
-  height: 2px;
-  margin-top: 0.35rem;
-  background: color-mix(in srgb, var(--ink-faint) 40%, transparent);
-  border-radius: 1px;
-  overflow: hidden;
-}
-.receipt dd .bar-fill {
-  display: block;
-  height: 100%;
-  background: var(--live);
-  border-radius: 1px;
-  /* Grows as it appears, so the eye is drawn along the length rather than
-     shown a finished bar. One authored moment, on the number that matters. */
-  animation: fill 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  transform-origin: left;
-}
-@keyframes fill { from { transform: scaleX(0); } }
-
-/* --------------------------------------------------------------------------
-   The bar
-   -------------------------------------------------------------------------- */
-.bar { display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
-
-/* --------------------------------------------------------------------------
-   The strip
-
-   A window with a track inside it. The window runs out past the page padding
-   to both screen edges; the track is the whole set of photographs twice over,
-   sliding left by exactly the width of one set and then starting again, which
-   is the only way a loop of images has no seam.
-
-   Masked at the ends rather than cut. A photograph that vanishes at a hard
-   edge announces there is a box; one that fades reads as the strip continuing
-   past the screen, which it does.
-   -------------------------------------------------------------------------- */
-.examples {
-  min-width: 0;
-  margin: 0 calc(-1 * var(--pad));
-  overflow: hidden;
-  /*
-    Headroom for the hover enlargement, and it has to be measured rather than
-    guessed. The strip is a window with overflow hidden — that is what makes
-    the loop seamless — so anything growing past the top is cut off, and it
-    was: a photograph enlarged on hover lost its top third to the edge of a
-    box the visitor cannot see.
-
-    The photographs are 104px and grow from their bottom edge, so 1.55x needs
-    0.55 x 104 = 58px of clearance above them. 4.25rem is 68, which leaves the
-    shadow somewhere to go as well.
-  */
-  padding: 4.25rem 0 0.2rem;
-  -webkit-mask-image: linear-gradient(to right,
-    transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(to right,
-    transparent, #000 5%, #000 95%, transparent);
-}
-
-.examples-track {
-  display: flex;
-  gap: 0.5rem;
-  width: max-content;
-  align-items: flex-end;
-  padding-left: 0.5rem;
-  /* Set from the measured width in main.js, so adding a tenth photograph does
-     not silently speed the whole strip up. */
-  --travel: 1200px;
-  --duration: 20s;
-  animation: strip var(--duration) linear infinite;
-  /* Transform only: no layout, no repaint, so it stays on the compositor
-     alongside a live WebGL canvas. */
-  will-change: transform;
-}
-
-@keyframes strip {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(calc(-1 * var(--travel)), 0, 0); }
-}
-
-/*
-  It does not stop under the cursor.
-
-  It used to, on the theory that a target sliding away is hard to hit. In
-  practice the strip travels at about sixty pixels a second, which is nothing
-  to click, and the stop was the more noticeable of the two: the whole row
-  freezing the moment the pointer crossed it read as the page having hung.
-
-  It does not stop during a run either, and that was the worse version of the
-  same mistake. It paused while resolving and while arrived, on the theory that
-  motion along the bottom competes with the answer above it — but `arrived` is
-  where the page stays. Clicking one photograph stopped the strip permanently,
-  so the first thing a visitor does killed the thing that made the row look
-  alive. Whatever the pause was worth, it was not worth that.
-*/
-
-/*
-  The chosen photograph, pinned beside the answer.
-
-  Floated rather than laid out in a row, so the claim and its confidence bars
-  keep the full width they were designed at and the picture sits into the
-  corner of them. At this size it is a reminder of which photograph is being
-  talked about, not a gallery.
-*/
-.receipt-photo {
-  float: right;
-  width: 5.5rem;
-  height: 5.5rem;
-  object-fit: cover;
-  margin: 0 0 0.6rem 0.9rem;
-  border-radius: 2px;
-  border: 1px solid color-mix(in srgb, var(--edge) 70%, transparent);
-  /* Held back a little, because the answer is the thing being read. */
-  filter: saturate(0.85) brightness(0.9);
-}
-
-/* A photograph, not a label.
-   Square and dimmed until hovered, so the row reads as a set of choices rather
-   than as a gallery competing with the globe behind it. */
-.photo {
-  /* The track is flex and these must not be squeezed to fit it. */
-  flex: 0 0 auto;
-  /* Larger than the first pass. These are the only interactive thing on the
-     page, and at 76px they read as decoration in the corner rather than as the
-     controls. A visitor should not have to work out where to click. */
-  width: 104px;
-  height: 104px;
-  padding: 0;
-  border: 1px solid var(--edge);
-  border-radius: 2px;
-  background: var(--steel);
+button,
+a {
+  color: inherit;
+  font: inherit;
   cursor: pointer;
-  overflow: hidden;
-  opacity: 0.72;
-  /* Slightly slower on the way in than a default, because the point is to let
-     somebody look at the photograph rather than to acknowledge the pointer. */
-  transition: opacity 200ms ease,
-              border-color 200ms ease,
-              box-shadow 260ms ease,
-              transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  touch-action: manipulation;
 }
-.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/*
-  Hover enlarges rather than nudges.
-
-  At 104px you can tell there is a building in the picture and not much else,
-  which makes choosing between four of them a guess. Scaling from the bottom
-  edge grows the photograph upward into empty space instead of shoving the row
-  around, and lifting the z-index keeps it above its neighbours rather than
-  being clipped by them.
-
-  1.9x, which is about 200px: large enough to actually read the photograph and
-  small enough that it does not cover the globe it is asking a question about.
-*/
-.photo:hover {
-  opacity: 1;
-  border-color: var(--ink-dim);
-  /* 1.55, down from 1.9. The strip is a clipping window now and the taller
-     the enlargement the more headroom it costs; at 1.9 the padding needed to
-     contain it pushed the row a third of the way up the globe. */
-  transform: scale(1.55);
-  z-index: 3;
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.8);
-}
-.photo {
-  transform-origin: bottom left;
-  will-change: transform;
-}
-/* The last two grow from their right edge, or they would push off the side of
-   a narrow window. */
-.photo:nth-last-child(-n + 2) { transform-origin: bottom right; }
-.photo:focus-visible {
-  outline: 1px solid var(--live);
-  outline-offset: 2px;
-  opacity: 1;
-}
-/* The first one breathes until something has been chosen, which says "press
-   this" without a caption telling you to. It stops the moment anything is
-   pressed, and never runs for anyone who has asked for less motion. */
-#ui[data-state="idle"] .photo:first-child::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border: 1px solid var(--live);
-  border-radius: 2px;
-  animation: breathe 2.8s ease-in-out infinite;
-  pointer-events: none;
-}
-.photo { position: relative; }
-@keyframes breathe {
-  0%, 100% { opacity: 0; }
-  50%      { opacity: 0.55; }
-}
-.photo[aria-pressed="true"] { opacity: 1; border-color: var(--live); }
-
-.prompt {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.45rem 0.45rem 0.45rem 0.9rem;
-  background: color-mix(in srgb, var(--steel) 94%, transparent);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  transition: border-color 200ms ease;
-}
-.prompt:focus-within { border-color: var(--ink-faint); }
-.prompt input {
-  flex: 1;
-  padding: 0.55rem 0;
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  color: var(--ink);
+button {
   background: transparent;
   border: 0;
-  outline: none;
+  padding: 0;
+  transition:
+    background 0.22s,
+    color 0.22s,
+    opacity 0.22s;
 }
-.prompt input::placeholder { color: var(--ink-faint); }
-.prompt button {
-  padding: 0.55rem 1.2rem;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--void);
-  background: var(--ink);
-  border: 0;
-  border-radius: 2px;
-  cursor: pointer;
-  transition: background 180ms ease;
+button:hover,
+a:hover {
+  color: var(--gold);
 }
-.prompt button:hover { background: var(--live); }
-
-/* The state machine is readable from CSS too: #ui carries data-state, so the
-   stylesheet reacts to it without any JavaScript setting a style directly. */
-#ui[data-state="resolving"] .prompt,
-#ui[data-state="arrived"] .prompt { opacity: 0.4; pointer-events: none; }
-
-/* --------------------------------------------------------------------------
-   Narrow screens
-
-   There was a breakpoint here that was empty. On a phone the nine photographs
-   wrapped into a three-column block about a screen and a half tall: the auto
-   grid row grew past its container, the 1fr row above it collapsed to nothing,
-   and the whole thing overflowed the bottom of a page that cannot scroll. The
-   globe was cropped to a sliver behind a wall of thumbnails.
-
-   The row becomes a strip you push sideways instead. That is the native
-   gesture on a touch screen, and it keeps the choices on one line so the globe
-   keeps the height it needs to read as a planet.
-   -------------------------------------------------------------------------- */
-@media (max-width: 720px) {
-  .stack { grid-template-columns: minmax(0, 1fr); }
-  .right { justify-items: stretch; }
-  .evidence { display: none; }          /* the globe is the story on a phone */
-  .receipt { min-width: 0; width: 100%; }
-
-  .machinery { display: none; }   /* the globe is the story on a phone */
-  /* Faster, because a phone shows three photographs at a time rather than
-     nine, so the same speed reads as nothing happening. */
-  .examples-track { animation-duration: calc(var(--duration) * 0.55); }
+button:disabled {
+  opacity: 0.43;
+  cursor: default;
 }
-
-/* Two and a bit across on the narrowest phones, where 116px leaves nothing of
-   the third to show that the strip continues. */
-@media (max-width: 420px) {
-  .photo, .photo:hover { width: 92px; height: 92px; }
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
 }
-
-/*
-  The field, quieter on a phone.
-
-  Its depth comes from four layers at four scales, and on a wide window the
-  large ones run right across and read as distance. On a 390px screen the same
-  type is cut off mid-word at both edges — "observe Umbrellas or parasols on
-  the right side o" — which stops being texture and becomes a paragraph that
-  failed to fit. Faint enough to be a surface rather than something to read.
-*/
-@media (max-width: 720px) {
-  .field-layer { opacity: 0.4; }
-  .field-typed { opacity: 0.45; }
-  /* The nearest layer is the largest type and the one that clips worst. */
-  .field-layer[data-depth="1"] { display: none; }
+[hidden] {
+  display: none !important;
 }
-
-@media (hover: none) {
-  /* Nothing hovers on a touch screen, so the enlargement would only ever fire
-     as a flash on tap. The photographs are simply larger there instead. */
-  .photo { width: 116px; height: 116px; }
-  .photo:hover { transform: none; box-shadow: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aurora, .grain { animation: none; }
-  .evidence .line, .receipt { animation: none; opacity: 1; transform: none; }
-  .photo:hover { transform: none; }
-  #ui[data-state="idle"] .photo:first-child::after { animation: none; opacity: 0.4; }
-}
-
-
-/* The page carries the grab cursor for the globe, so the controls put their
-   own back. Without this every button looks draggable. */
-.examples button, .prompt button, .wordmark { cursor: pointer; }
-.prompt input { cursor: text; user-select: text; }
-.receipt, .evidence { user-select: text; }
-
-
-/* --------------------------------------------------------------------------
-   The opening
-
-   Sits over everything until it is dismissed. The globe is already running
-   underneath, so the page behind this is warm by the time it lifts.
-   -------------------------------------------------------------------------- */
-.opening {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at 50% 45%,
-    color-mix(in srgb, var(--void) 72%, transparent) 0%,
-    var(--void) 70%);
-  transition: opacity 900ms ease;
-}
-.opening-done { opacity: 0; pointer-events: none; }
-
-/*
-  Pressing ENTER: the page becomes the clip's first frame.
-
-  The clip opens on a sphere, centred, on black. The page is already showing one
-  at about that size, with a strip of photographs along the bottom and two
-  panels beside it. So rather than covering the page with a video, the page
-  clears down to what the video starts on and the video is faded up over it — by
-  which point there is almost nothing left for the fade to hide.
-
-  The strip goes downwards and out, which is also the direction the camera is
-  about to travel, so it reads as the page getting out of the way rather than as
-  elements being switched off.
-*/
-.entering .examples {
-  transform: translateY(115%);
-  opacity: 0;
-  transition: transform 820ms cubic-bezier(0.4, 0, 0.2, 1), opacity 620ms ease;
-  pointer-events: none;
-}
-.entering .machinery,
-.entering .receipt,
-.entering .wordmark,
-.entering .field {
-  opacity: 0;
-  transition: opacity 560ms ease;
-  pointer-events: none;
-}
-.entering .opening-inner {
-  opacity: 0;
-  transform: translateY(-0.6rem);
-  transition: opacity 380ms ease, transform 560ms cubic-bezier(0.4, 0, 0.2, 1);
-  pointer-events: none;
-}
-/* The overlay's own backdrop goes with it, or the clip plays behind a wash. */
-.entering .opening { background: transparent; transition: background 700ms ease; }
-
-/*
-  Short, because by the time it runs there is nothing left to hide.
-
-  It was 780ms when the fade was covering a mismatch: the page's sphere and the
-  clip's were at different rotations, sizes and exposures, and a long blend was
-  the only thing standing between the visitor and both of them at once. The page
-  now settles onto the clip's exact opening frame before this starts, so this is
-  only smoothing the last levels of difference between a video decoder and a
-  WebGL canvas. Kept in step with FADE in opening.js.
-*/
-.opening-video {
-  opacity: 0;
-  transition: opacity 380ms ease;
-}
-.opening-video-in { opacity: 1; }
-
+.field,
+#stage,
+#ui,
+.opening,
 .opening-live-stage {
   position: fixed;
   inset: 0;
-  overflow: hidden;
-  transform-origin: 0 0;
-  background: var(--void);
-  pointer-events: none;
-  will-change: transform;
-}
-.opening-sources {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  min-height: 45px;
-  box-sizing: border-box;
-  padding: 10px 95px 10px 14px;
-  background: #080a0c;
-  color: #fff;
-  font: 11px/1.4 Arial, sans-serif;
-}
-.opening-sources img { height: 18px; width: auto; margin: 0 10px 0 0; vertical-align: middle; }
-.opening-sources[hidden] { display: none; }
-.screen-portal-active .opening { background: transparent; }
-.screen-portal-active .opening-live-stage .examples {
-  transform: none;
-  opacity: 1;
-  transition: none;
-}
-.screen-portal-active .opening-live-stage :is(.machinery, .receipt, .wordmark, .field) {
-  opacity: 1;
-  transition: none;
-}
-
-/*
-  The handoff: the laptop screen grows until it is the page.
-
-  A longer, slower fade than the plain one, because the two images are the same
-  image — the video ends on a screenshot of this interface and the interface is
-  underneath it — so there is nothing to hide and every reason to let the move
-  finish. The scale is set in JS from a rectangle the render measured.
-*/
-.opening-growing { transition: opacity 1100ms cubic-bezier(0.3, 0, 0.2, 1); }
-.opening-growing .opening-video {
-  transition: transform 1100ms cubic-bezier(0.3, 0, 0.2, 1);
-  will-change: transform;
-}
-
-.opening-inner {
-  width: min(30rem, 84vw);
-  padding: 0 1.5rem;
-  text-align: center;
-  transition: opacity 600ms ease, transform 600ms ease;
-}
-.opening-playing .opening-inner {
-  opacity: 0;
-  transform: scale(1.04);
-  pointer-events: none;
-}
-
-/*
-  Three readings, finest to coarsest, ending in one that has no answer. The
-  page's whole argument, stated by example rather than described: it answers as
-  precisely as the evidence allows, and sometimes that is not at all.
-*/
-.opening-reading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: 0.55rem 0;
-  border-bottom: 1px solid var(--edge);
-  font-family: var(--mono);
-  font-size: 0.78rem;
-}
-.opening-reading-dim { opacity: 0.55; }
-.opening-reading:nth-of-type(3) { opacity: 0.3; }
-.opening-coord { color: var(--ink); letter-spacing: 0.02em; }
-.opening-meta {
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
-  color: var(--live);
-}
-.opening-reading-dim .opening-meta { color: var(--ink-faint); }
-
-.opening-go {
-  margin-top: 2.4rem;
-  padding: 0.7rem 2.6rem;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
-  color: var(--ink);
-  background: none;
-  border: 1px solid var(--edge);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: color 200ms ease, border-color 200ms ease;
-}
-.opening-go:hover { color: var(--live); border-color: var(--live); }
-
-.opening-skip {
-  display: block;
-  margin: 1.1rem auto 0;
-  padding: 0.3rem 0.6rem;
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
-  color: var(--ink-faint);
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.opening-skip:hover { color: var(--ink-dim); }
-.opening-skip.over-video {
-  position: absolute;
-  right: 1.2rem;
-  bottom: 1.2rem;
-  margin: 0;
-  z-index: 2;
-}
-
-.opening-video {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
+}
+.field {
+  background: radial-gradient(
+    ellipse at 70% 40%,
+    #13263b 0%,
+    #060e19 38%,
+    #02050a 75%
+  );
+}
+.field:before,
+.titles:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/stars.svg");
+  opacity: 0.72;
+}
+#stage {
+  touch-action: none;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+#stage:active {
+  cursor: grabbing;
+}
+#stage.ready {
+  opacity: 1;
+}
+#ui {
+  pointer-events: none;
+}
+#ui :is(button, a, article, footer, nav, details) {
+  pointer-events: auto;
+}
+header,
+nav,
+.brand,
+.rail-head,
+.controls,
+.case-tools,
+.eyebrow,
+.primary,
+.skip {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: absolute;
+  top: clamp(20px, 4vh, 56px);
+  left: var(--pad);
+  right: var(--pad);
+  justify-content: space-between;
+  z-index: 2;
+}
+.brand {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  gap: 11px;
+}
+.brand svg {
+  width: 33px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+nav {
+  gap: 32px;
+  font-size: 14px;
+  font-weight: 600;
+}
+nav button {
+  min-height: 40px;
+}
+.welcome,
+.titles {
+  position: absolute;
+  left: var(--pad);
+  top: calc((100% - var(--foot) + 80px) / 2);
+  transform: translateY(-50%);
+  width: 42vw;
+}
+.eyebrow,
+#count,
+#position,
+.photo span {
+  font: 500 12px/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+.eyebrow {
+  color: var(--gold);
+  gap: 12px;
+}
+.eyebrow i {
+  width: 27px;
+  height: 1px;
+  background: currentColor;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(48px, min(6.55vw, 10.5vh), 120px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  margin: 22px 0;
+  font-weight: 600;
+}
+.welcome p,
+.titles p {
+  color: var(--sub);
+  font-size: clamp(16px, 1.3vw, 21px);
+  max-width: 33ch;
+  margin-bottom: 30px;
+  text-wrap: balance;
+}
+.primary {
+  border-radius: 80px;
+  padding: 15px 25px;
+  gap: 14px;
+  background: var(--ink);
+  color: #090f17;
+  font-size: 15px;
+  font-weight: 750;
+  min-height: 52px;
+}
+.primary:hover {
+  color: #05090f;
+  background: var(--gold);
+}
+.primary span {
+  font-size: 24px;
+  font-weight: 450;
+  line-height: 0.9;
+}
+small {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+  margin-top: 12px;
+}
+.controls {
+  position: absolute;
+  right: var(--pad);
+  bottom: calc(var(--foot) + 10px);
+  gap: 6px;
+}
+.controls button,
+.rail-head button,
+.close {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 20px;
+  background: #07101a88;
+}
+.controls button:hover,
+.rail-head button:enabled:hover {
+  background: #23303d;
+}
+#pause {
+  font-size: 14px;
+}
+#position {
+  margin-right: 10px;
+  color: #d1dce6;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 5px black;
+}
+footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding-bottom: clamp(16px, 3vh, 36px);
+  background: linear-gradient(transparent, #03070ee6 45%, #03070e);
+}
+.rail-head {
+  margin: 0 var(--pad) 11px;
+  gap: 10px;
+}
+.rail-head strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+#count {
+  color: var(--sub);
+  margin-right: auto;
+}
+#gallery {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 5px var(--pad);
+  gap: 12px;
+  scroll-snap-type: x proximity;
+  scroll-padding: var(--pad);
+}
+.photo {
+  position: relative;
+  height: var(--rail);
+  aspect-ratio: 1.48;
+  flex: none;
+  scroll-snap-align: start;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.photo img,
+#subject {
+  width: 100%;
+  height: 100%;
+  display: block;
   object-fit: cover;
 }
-
-/* Status is part of the instrument chrome, and remains readable on phones. */
-.demo-status {
-  margin: .7rem 0 0;
-  max-width: 100%;
-  color: var(--ink-dim);
-  font-size: .75rem;
-  line-height: 1.55;
-  letter-spacing: .04em;
-  text-shadow: 0 1px 4px var(--void), 0 0 10px var(--void);
+.photo img {
+  filter: brightness(0.82);
+  transition:
+    transform 0.55s,
+    filter 0.35s;
 }
-.retry-examples {
-  margin: 1rem var(--pad);
-  padding: .75rem 1rem;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  background: var(--steel);
+.photo:hover img,
+.photo[aria-pressed="true"] img {
+  filter: none;
+  transform: scale(1.06);
+}
+.photo[aria-pressed="true"] {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.photo span {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: left;
+  padding: 22px 12px 8px;
+  color: white;
+  background: linear-gradient(transparent, #03070ec9);
+}
+#case {
+  position: absolute;
+  left: var(--pad);
+  top: calc(8vh + 48px);
+  bottom: var(--foot);
+  width: min(38vw, 480px);
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+.case-tools {
+  justify-content: space-between;
+  font-size: 14px;
+  min-height: 42px;
+  gap: 16px;
+}
+.case-tools .upload {
+  color: var(--gold);
+}
+#reading {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff40 transparent;
+  padding: 6px 16px 22px 0;
+  overflow-wrap: anywhere;
+}
+#enlarge {
+  position: relative;
+  width: 100%;
+  height: clamp(100px, 21vh, 250px);
+  border-radius: 7px;
+  overflow: hidden;
+  background: #101823;
+}
+#enlarge span {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: #000a;
+  border-radius: 50%;
+  width: 34px;
+  font-size: 21px;
+}
+#kind {
+  margin: 16px 0 9px;
+}
+h2 {
+  font-size: clamp(26px, 2.55vw, 42px);
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  font-weight: 620;
+}
+h3 {
+  font-size: 17px;
+  margin: 22px 0 6px;
+}
+#details,
+dialog p {
+  color: #c5cfda;
+  font-size: 15px;
+  line-height: 1.6;
+}
+#details p,
+dialog p {
+  margin: 10px 0;
+}
+#details button,
+summary {
+  min-height: 42px;
   color: var(--ink);
-  font: inherit;
-  font-size: .75rem;
+  font-weight: 650;
   cursor: pointer;
+  text-align: left;
 }
-:is(.wordmark, .opening-go, .opening-skip, .retry-examples):focus-visible {
-  outline: 2px solid var(--live);
-  outline-offset: 5px;
+#details button:hover,
+summary:hover {
+  color: var(--gold);
 }
-.opening-skip { color: var(--ink-dim); min-height: 44px; min-width: 44px; }
-.opening-meta { white-space: nowrap; }
-.opening-reading { gap: 1rem; flex-wrap: wrap; }
-
-/* Keyboard users get one stationary, scrollable copy of every photograph. */
-.examples:focus-within { overflow-x: auto; mask-image: none; -webkit-mask-image: none; }
-.examples:focus-within .examples-track { animation: none; transform: none; }
-.examples:focus-within .photo[data-copy="true"] { display: none; }
-.photo { touch-action: pan-x; }
-.globe-unavailable #stage { display: none; }
-.globe-unavailable .evidence { display: flex; }
-
+#details button {
+  margin-right: 20px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: #ffffff66;
+}
+details {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+summary {
+  padding: 7px 0;
+}
+ol {
+  padding-left: 24px;
+}
+li {
+  margin-bottom: 12px;
+}
+li::marker {
+  color: var(--gold);
+  font: 12px var(--mono);
+}
+progress {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--gold);
+}
+#status {
+  position: fixed;
+  top: 12%;
+  right: var(--pad);
+  max-width: 42ch;
+  background: #0a111def;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+#status:empty {
+  display: none;
+}
+dialog {
+  background: #0c1420;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 36px;
+  width: min(550px, 94vw);
+  max-height: 85dvh;
+  border-radius: 14px;
+  overscroll-behavior: contain;
+}
+dialog h2 {
+  padding-right: 40px;
+}
+dialog::backdrop {
+  background: #01050bdd;
+  backdrop-filter: blur(10px);
+}
+.close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  background: #0a1019df;
+}
+#viewer {
+  padding: 0;
+  width: auto;
+  max-width: 94vw;
+  border: 0;
+}
+#viewer img {
+  display: block;
+  max-width: 94vw;
+  max-height: 84dvh;
+  object-fit: contain;
+}
+.opening {
+  z-index: 5;
+  background: #03070e;
+  isolation: isolate;
+}
+.film {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.opening video {
+  flex: none;
+  width: var(--width, 100vw);
+  height: auto;
+  opacity: 0;
+  transition:
+    opacity 0.5s,
+    transform 1.15s cubic-bezier(0.3, 0, 0.2, 1);
+  transform: translate(20vw, -3vh) scale(var(--scale));
+}
+.opening.decoded video {
+  opacity: 1;
+}
+.opening:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      90deg,
+      #03070e 21%,
+      transparent 56%,
+      transparent 89%,
+      #03070e
+    ),
+    linear-gradient(#03070e, transparent 18%, transparent 80%, #03070e);
+  transition: opacity 0.7s;
+  pointer-events: none;
+}
+.titles {
+  z-index: 2;
+  top: 50%;
+  width: auto;
+  transition:
+    opacity 0.34s,
+    transform 0.55s;
+}
+.titles:before {
+  inset: -100vh -100vw;
+  z-index: -1;
+}
+.titles h1 {
+  font-size: clamp(80px, 10.5vw, 190px);
+  font-weight: 550;
+  margin: 16px 0 40px;
+}
+.skip {
+  position: absolute;
+  right: var(--pad);
+  bottom: 5%;
+  z-index: 3;
+  gap: 12px;
+  padding: 11px 17px;
+  border-radius: 30px;
+  font-size: 14px;
+  background: #050910a6;
+}
+.playing .titles {
+  opacity: 0;
+  transform: translateY(-57%);
+  pointer-events: none;
+}
+.playing video {
+  transform: none;
+}
+.playing:before {
+  opacity: 0;
+}
+.opening-live-stage {
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: #03070e;
+  z-index: 3;
+}
+.screen-portal-active .opening {
+  background: transparent;
+}
+.screen-portal-active body {
+  background: #03070e;
+}
+.cinema > :is(#ui, #stage) {
+  visibility: hidden;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  :root {
+    --pad: 5.4vw;
+    --rail: clamp(66px, 9.6dvh, 108px);
+    --foot: calc(var(--rail) + 84px);
+  }
+  header {
+    top: 14px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 7px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  nav {
+    gap: 15px;
+    font-size: 12px;
+  }
+  .field {
+    background: radial-gradient(ellipse at 50% 30%, #142c44, #03070e 62%);
+  }
+  .welcome {
+    top: auto;
+    bottom: var(--foot);
+    width: 90%;
+    transform: none;
+    background: linear-gradient(transparent, #03070ee3 29%, #03070e);
+    padding-top: 48px;
+  }
+  .welcome h1 {
+    font-size: clamp(30px, 7.9vw, 54px);
+    margin: 10px 0 16px;
+  }
+  .welcome h1 br {
+    display: none;
+  }
+  .welcome h1 br:after {
+    content: " ";
+  }
+  .welcome p {
+    display: none;
+  }
+  .welcome small {
+    margin: 8px 0 4px;
+  }
+  .controls {
+    right: 4%;
+    top: 68px;
+    bottom: auto;
+    flex-direction: column;
+  }
+  #position {
+    display: none;
+  }
+  .controls button {
+    width: 36px;
+    height: 36px;
+  }
+  #case {
+    top: 40%;
+    bottom: var(--foot);
+    width: 100%;
+    left: 0;
+    padding: 0 var(--pad);
+    background: linear-gradient(#03070eb3, #03070e 20%);
+    border-radius: 15px 15px 0 0;
+  }
+  #enlarge {
+    width: 92px;
+    height: 75px;
+    float: right;
+    margin: 0 0 8px 12px;
+  }
+  #reading {
+    padding-right: 4px;
+  }
+  #kind {
+    margin: 2px 0 7px;
+    font-size: 11px;
+  }
+  #details {
+    font-size: 14px;
+  }
+  #details details {
+    clear: both;
+  }
+  .rail-head strong {
+    font-size: 14px;
+  }
+  .rail-head {
+    gap: 7px;
+    margin-bottom: 7px;
+  }
+  footer {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .photo {
+    aspect-ratio: 1.26;
+  }
+  .titles {
+    top: auto;
+    bottom: 13%;
+    transform: none;
+    width: 90%;
+  }
+  .titles h1 {
+    font-size: 19vw;
+    margin-bottom: 24px;
+  }
+  .opening video {
+    transform: translateY(-16vh) scale(var(--scale));
+  }
+  .opening:before {
+    background: linear-gradient(
+      #03070e 3%,
+      transparent 19%,
+      transparent 48%,
+      #03070e 69%
+    );
+  }
+  .playing .titles {
+    transform: translateY(-15px);
+  }
+  .playing video {
+    transform: none;
+  }
+  #status {
+    top: 65px;
+    left: var(--pad);
+    max-width: 75%;
+  }
+}
+@media (max-height: 670px) {
+  :root {
+    --foot: calc(var(--rail) + 74px);
+    --rail: 62px;
+  }
+  .welcome p,
+  .welcome small {
+    display: none;
+  }
+  .welcome h1 {
+    margin: 9px 0 16px;
+  }
+  #case {
+    top: 65px;
+  }
+  #enlarge {
+    height: 85px;
+  }
+  .rail-head {
+    margin-bottom: 4px;
+  }
+  footer {
+    padding-bottom: 8px;
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    #case {
+      top: 33%;
+    }
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --foot: 85px;
+    --rail: 58px;
+  }
+  header {
+    top: 4px;
+  }
+  #position {
+    display: none;
+  }
+  .controls {
+    bottom: auto;
+    flex-direction: column;
+  }
+  .rail-head {
+    display: none;
+  }
+  .welcome {
+    top: 47%;
+    bottom: auto;
+    transform: translateY(-50%);
+    padding: 0;
+    width: 47%;
+    background: none;
+  }
+  .welcome h1 {
+    font-size: 34px;
+  }
+  .welcome small {
+    display: none;
+  }
+  .controls {
+    top: 50px;
+    right: 3%;
+  }
+  #case {
+    width: 44%;
+    top: 45px;
+    bottom: 85px;
+  }
+  #enlarge {
+    float: right;
+    width: 80px;
+    height: 60px;
+  }
+  .titles h1 {
+    font-size: 17vh;
+    margin: 10px 0;
+  }
+  .titles {
+    top: 46%;
+    transform: translateY(-50%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .field-layer, .examples-track { animation: none; transform: none; }
-  .examples { overflow-x: auto; mask-image: none; -webkit-mask-image: none; padding-top: 1rem; }
-  .photo[data-copy="true"] { display: none; }
-  .opening, .opening-inner, .opening-video, .photo, .bar-fill { transition: none; }
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.capture {
+  color: #88efff;
+}
+#details strong {
+  color: var(--gold);
+}
+#details .region {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  text-decoration: none;
+  background: linear-gradient(
+      to right,
+      var(--gold) var(--score),
+      #ffffff21 var(--score)
+    )
+    left bottom/100% 2px no-repeat;
+}
+#ui {
+  background:
+    linear-gradient(90deg, #03070ef5 0%, #03070ed9 29%, transparent 51%),
+    linear-gradient(#03070ed9, transparent 16%, transparent 65%, #03070e 91%);
+}
+#ui:has(#case:not([hidden])) {
+  background:
+    linear-gradient(90deg, #03070ef5 0%, #03070ee6 40%, transparent 56%),
+    linear-gradient(#03070ec9, transparent 15%, transparent 59%, #03070e 92%);
+}
+header,
+nav,
+.controls {
+  text-shadow: 0 1px 4px black;
+}
+nav button,
+.brand {
+  text-shadow: inherit;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #ui,
+  #ui:has(#case:not([hidden])) {
+    background: linear-gradient(
+      #03070ed9,
+      transparent 15%,
+      transparent 38%,
+      #03070e 64%
+    );
+  }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  header {
+    top: 6px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  nav {
+    gap: 14px;
+    font-size: 12px;
+  }
+  #position {
+    display: none;
+  }
+}
+.opening:not(.playing) .film {
+  animation: drift 8s infinite ease-in-out alternate;
+}
+@keyframes drift {
+  to {
+    translate: 0 -1.1vh;
+  }
+}
+.opening:focus {
+  outline: none;
+}
+
+.opening:has(.skip:focus-visible) .skip {
+  outline: 2px solid var(--gold);
 }

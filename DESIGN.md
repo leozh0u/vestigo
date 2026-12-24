@@ -1,0 +1,2 @@
+# Vestigo
+A cinematic photographic atlas. The opening is a full-bleed title sequence. The working surface pairs a luminous rotating Earth with an anchored photographic contact sheet. Carry the same orbital mark, warm ivory type, deep blue atmosphere, amber fixes and fine registration marks through both. Manrope for names and actions, monospaced numerals for measurements. Keep the shot in motion by default, hold a selected location steady, and honour reduced motion. Let people read the full record at their own pace.
