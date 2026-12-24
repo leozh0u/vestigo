@@ -1,0 +1,122 @@
+{
+  "im2gps_694f4bfbd7": {
+    "lat": 31.58895,
+    "lon": 74.311378,
+    "label": "Lahore, Pakistan"
+  },
+  "im2gps_a33bc4c242": {
+    "lat": 40.807304,
+    "lon": -73.961393,
+    "label": "Manhattan, New York"
+  },
+  "im2gps_771cffef86": {
+    "lat": -34.603691,
+    "lon": -58.381637,
+    "label": "Buenos Aires, Argentina"
+  },
+  "im2gps_9b27118e24": {
+    "lat": 24.514718,
+    "lon": 121.60818,
+    "label": "Yilan County, Taiwan"
+  },
+  "mapillary_d267ae5246": {
+    "lat": 37.568972874332,
+    "lon": 126.98175431879,
+    "label": "Seoul, South Korea"
+  },
+  "im2gps_0fc6f7a8d1": {
+    "lat": 42.640107,
+    "lon": 18.110811,
+    "label": "Dubrovnik, Croatia"
+  },
+  "im2gps_8b6f42811a": {
+    "lat": 48.861326,
+    "lon": 2.346954,
+    "label": "Paris, France"
+  },
+  "mapillary_51b406aaea": {
+    "lat": -33.928088025488,
+    "lon": 18.424281205814,
+    "label": "Cape Town, South Africa"
+  },
+  "mapillary_7301b58289": {
+    "lat": 52.229308234505,
+    "lon": 21.015613147661,
+    "label": "Warsaw, Poland"
+  },
+  "rural_2dafd2f200": {
+    "lat": -22.486235070065,
+    "lon": -48.549210989422,
+    "label": "São Paulo state, Brazil"
+  },
+  "rural_3e5efad504": {
+    "lat": 52.831626790829,
+    "lon": 20.460832651067,
+    "label": "Poland"
+  },
+  "im2gps_2d187a1317": {
+    "lat": 51.243139,
+    "lon": -0.359823,
+    "label": "Surrey, England"
+  },
+  "im2gps_d6223a52f3": {
+    "lat": 25.114046,
+    "lon": -77.126255,
+    "label": "The Bahamas"
+  },
+  "mapillary_36bca76fb5": {
+    "lat": 41.901871776605,
+    "lon": 12.500277380458,
+    "label": "Rome, Italy"
+  },
+  "mapillary_3afe051f4f": {
+    "lat": 12.968025152428,
+    "lon": 77.592913949299,
+    "label": "Bengaluru, India"
+  },
+  "mapillary_867c10a9aa": {
+    "lat": 40.419185930444,
+    "lon": -3.7055617091705,
+    "label": "Madrid, Spain"
+  },
+  "rural_1e85f5921d": {
+    "lat": 41.450156079573,
+    "lon": -4.4928493499239,
+    "label": "Spain"
+  },
+  "rural_42816b32de": {
+    "lat": 51.502660679495,
+    "lon": 9.7673672327368,
+    "label": "Germany"
+  },
+  "im2gps_04881af57a": {
+    "lat": 52.504914,
+    "lon": 13.36284,
+    "label": "Berlin, Germany"
+  },
+  "im2gps_db82bcd70c": {
+    "lat": 33.988206,
+    "lon": -118.47536,
+    "label": "Los Angeles, California"
+  },
+  "mapillary_385508af73": {
+    "lat": 19.430632451037,
+    "lon": -99.130843484813,
+    "label": "Mexico City, Mexico"
+  },
+  "mapillary_4524de2ded": {
+    "lat": 41.007780809881,
+    "lon": 28.974707325993,
+    "label": "Istanbul, Türkiye"
+  },
+  "mapillary_71a9117d55": {
+    "lat": -1.2913829460792,
+    "lon": 36.819640805501,
+    "label": "Nairobi, Kenya"
+  },
+  "rural_58bb638a1b": {
+    "lat": -35.020359835681,
+    "lon": -71.480467080117,
+    "label": "Chile"
+  }
+}

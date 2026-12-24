@@ -2,191 +2,159 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vestigo — where a photo was taken, and how much to believe it</title>
-    <!-- Kept, because a search result and a shared link need a description
-         even when the page itself does not put one on screen. -->
-    <meta name="description"
-          content="An evidence-based geolocation agent. It answers at the
-                   precision the evidence supports, and stops." />
-
-    <!--
-      One typeface, everywhere.
-
-      The first version paired a display serif with a sans, which is the
-      house style of every AI product launched in the last two years and reads
-      as a template whatever is written in it.
-
-      IBM Plex Mono instead, for the headline and the body and the readings
-      alike, with size and weight carrying the whole hierarchy. A monospace
-      used for everything reads as an instrument rather than as a product,
-      which is what this is: a thing that takes measurements and reports them.
-      It was drawn for IBM's engineering documentation, so it carries that
-      register without being asked to.
-
-      preconnect first: it opens the connection while the CSS is still being
-      parsed, which is worth roughly a round trip on a cold load.
-    -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" />
-    <!--
-      The icon, in four forms, because one is not enough.
-
-      The SVG is the sharp one and is what a current browser will use. The 96
-      is what Google's crawler asks for and it wants a raster at a stable URL.
-      The 180 is what iOS puts on a home screen, and without it the phone
-      screenshots the page instead, which for a mostly black page is a black
-      square. favicon.ico exists because a handful of surfaces still request
-      that path whatever the document says.
-    -->
-    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png" />
-    <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-
-    <!--
-      What a shared link looks like.
-
-      There was none of this, so posting the address anywhere gave a bare grey
-      rectangle with a domain in it. The image is a photograph of the running
-      page rather than a drawing of it: scripts/icons.mjs loads the site, brings
-      the world to full growth, hides the controls and screenshots the planet.
-
-      og:image has to be an absolute URL. Several of the services that fetch it
-      do not resolve relative paths, and the failure is silent.
-    -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://vestigo.earth/" />
-    <meta property="og:title" content="Vestigo" />
-    <meta property="og:description"
-          content="An evidence-based geolocation agent. It answers at the
-                   precision the evidence supports, and stops." />
-    <meta property="og:image" content="https://vestigo.earth/card.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Vestigo" />
-    <meta name="twitter:description"
-          content="An evidence-based geolocation agent. It answers at the
-                   precision the evidence supports, and stops." />
-    <meta name="twitter:image" content="https://vestigo.earth/card.jpg" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#03070d" />
+    <title>Vestigo — Where was this taken?</title>
+    <meta
+      name="description"
+      content="Explore the clues behind a photograph’s location, compare the guess with its recorded coordinates, or try a private analysis on your device."
+    />
     <link rel="canonical" href="https://vestigo.earth/" />
-    <script type="module" crossorigin src="/assets/index-CbqF1s3s.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-Ct9L0xti.css">
+    <meta property="og:title" content="Vestigo — Where was this taken?" />
+    <meta property="og:image" content="https://vestigo.earth/card.jpg" />
+    <meta property="og:url" content="https://vestigo.earth/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/mark.svg" />
+    <link
+      rel="preload"
+      href="/manrope.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <script type="module" crossorigin src="/assets/index-DctJwAI2.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DQtgMqbA.css">
   </head>
   <body>
-    <!-- Depth, painted in CSS behind the globe. Three layers: a cold aurora,
-         a warm one, and film grain over both. -->
-    <!--
-      The background is a field of readings rather than a gradient.
-
-      A blurred colour wash behind a globe is the default and it looked like
-      one. What is behind this instead is the project's own output: coordinates,
-      tool names, confidences, fragments of real evidence, laid out at four
-      different scales and drifting at four different speeds. Near text is
-      larger and moves faster, far text is small and almost still, which is
-      what gives it depth.
-
-      Filled by src/ui/field.js from the traces themselves, so it is the same
-      data the page is arguing about rather than decoration that resembles it.
-    -->
-    <div class="field" aria-hidden="true">
-      <div class="field-layer" data-depth="4"></div>
-      <div class="field-layer" data-depth="3"></div>
-      <div class="field-layer" data-depth="2"></div>
-      <div class="field-layer" data-depth="1"></div>
-      <!-- Six lines that are being written rather than sitting there. The
-           painted layers above are static on purpose; see src/ui/typing.js. -->
-      <div class="field-typed"></div>
-      <div class="grain"></div>
-      <div class="vignette"></div>
-    </div>
-
-    <canvas id="stage" aria-hidden="true"></canvas>
-
-    <main id="ui" data-state="idle">
-      <header class="masthead">
-        <a class="wordmark" href="/">
-          <!--
-            A survey mark, drawn rather than constructed.
-
-            The first attempt was a perfect circle with a perfect ellipse
-            through it, which is what every geolocation logo looks like and is
-            recognisably something a machine drew in one pass. This is the same
-            idea done by hand: the ring does not quite close, the meridian
-            wavers, and the fix is off-centre where a real one would be. Vestigo
-            is Latin for "I track", and a tracker's mark should look like it was
-            made in the field.
-          -->
-          <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
-            <path d="M27.6 14.4c.9 6.4-3.6 12.2-10 12.9C11.1 28 5.4 23.4 4.7 17
-                     4.1 10.7 8.5 5 14.8 4.2c5.9-.7 11.3 3.2 12.6 8.9"
-                  fill="none" stroke="currentColor" stroke-width="1.4"
-                  stroke-linecap="round" opacity="0.7" />
-            <path d="M16.4 4.2c-3.4 3.9-3.6 18.3-.3 23"
-                  fill="none" stroke="currentColor" stroke-width="1.1"
-                  stroke-linecap="round" opacity="0.4" />
-            <path d="M4.9 15.4c6.6 1.3 15.6 1.1 22.4-.4"
-                  fill="none" stroke="currentColor" stroke-width="1.1"
-                  stroke-linecap="round" opacity="0.4" />
-            <path d="M20.4 9.1l3.4 3.6M23.9 9.2l-3.6 3.4"
-                  stroke="var(--live)" stroke-width="1.6"
-                  stroke-linecap="round" />
-          </svg>
-          <span>VESTIGO</span>
-        </a>
-        <p id="demo-status" class="demo-status" role="status">Recorded investigations</p>
+    <div class="field" aria-hidden="true"></div>
+    <canvas
+      id="stage"
+      aria-label="Earth. Drag to rotate, scroll to zoom."
+      tabindex="0"
+    ></canvas>
+    <main id="ui">
+      <header>
+        <button class="brand" id="home" aria-label="Vestigo home">
+          <svg viewBox="0 0 38 38" aria-hidden="true">
+            <circle cx="19" cy="19" r="14" />
+            <ellipse
+              cx="19"
+              cy="19"
+              rx="19"
+              ry="6"
+              transform="rotate(-38 19 19)"
+            />
+            <circle
+              cx="31"
+              cy="9"
+              r="3"
+              fill="currentColor"
+              stroke="none"
+            /></svg
+          >Vestigo
+        </button>
+        <nav>
+          <button id="replay">Replay flight</button
+          ><button id="about">How it works</button>
+        </nav>
       </header>
-
-      <!--
-        Two columns either side of the globe.
-
-        Left is what was seen. Right is what is being done with it, which the
-        page used to hide: observations arrived, an answer appeared, and every
-        step in between happened off screen. For a page whose whole argument is
-        that each claim is traceable, that was the wrong half to leave out.
-
-        The receipt takes the right column once there is an answer, because at
-        that point the working is finished and the conclusion is what matters.
-      -->
-      <div class="stack">
-        <section class="evidence" id="evidence" aria-live="polite"></section>
-        <div class="right">
-          <section class="machinery" id="machinery" aria-hidden="true"></section>
-          <section class="receipt" id="receipt" hidden></section>
-        </div>
+      <section class="welcome">
+        <div class="eyebrow"><i></i> Photo geolocation</div>
+        <h1>Where was <br />this taken?</h1>
+        <p>Trace the clues in a photograph. See how close they get you.</p>
+        <button class="primary upload">
+          <span class="plus">+</span> Choose a photo
+        </button>
+        <small>Processed on this device</small>
+      </section>
+      <div class="controls">
+        <output id="position" aria-live="off"></output>
+        <button id="in" aria-label="Zoom in">+</button
+        ><button id="out" aria-label="Zoom out">−</button>
+        <button id="pause" aria-label="Pause rotation">Ⅱ</button>
       </div>
-
-      <footer class="bar">
-        <!--
-          A strip that moves on its own.
-
-          Nine photographs sitting still at the left edge left a third of the
-          bar empty and read as a leftover row. Moving, and doubled so the loop
-          has no seam, it reads as a set the page is offering rather than as
-          four things somebody forgot to centre. It stops under the cursor,
-          because a target that slides away while you reach for it is a game.
-        -->
-        <div class="examples" id="examples" role="group" aria-label="Choose a recorded investigation">
-          <div class="examples-track" id="examples-track"></div>
+      <article id="case" hidden>
+        <div class="case-tools">
+          <button id="back">← All photos</button
+          ><button class="upload">Choose a photo</button>
         </div>
-        <!--
-          No text input.
-
-          It was wired to nothing, and its placeholder read "Choose a photograph
-          above" over a row that contained no photographs, only the answers.
-          A control that does not work, labelled with an instruction that does
-          not match what is on screen, is worse than no control.
-
-          The photographs are the interface: four of them, click one, watch it
-          get located. Uploading your own needs a backend, and a backend on a
-          public page means strangers spending the API budget, so it is not
-          here yet and is not pretended at.
-        -->
+        <div id="reading" tabindex="0" aria-label="Investigation details">
+          <button id="enlarge" aria-label="Enlarge photograph">
+            <img id="subject" alt="Selected photograph" /><span>⤢</span>
+          </button>
+          <div id="kind" class="eyebrow"></div>
+          <h2 id="answer" tabindex="-1"></h2>
+          <div id="details"></div>
+        </div>
+      </article>
+      <footer>
+        <div class="rail-head">
+          <strong>Recorded investigations</strong><span id="count"></span>
+          <button id="prev" aria-label="Previous photographs">←</button
+          ><button id="next" aria-label="Next photographs">→</button>
+        </div>
+        <div
+          id="gallery"
+          role="group"
+          aria-label="Recorded investigations"
+        ></div>
       </footer>
+      <div class="sr" id="announce" aria-live="polite"></div>
+      <p id="status" role="status"></p>
     </main>
-
+    <input
+      id="file"
+      type="file"
+      accept="image/jpeg,image/png,image/webp,image/avif"
+      hidden
+    />
+    <dialog id="info">
+      <button class="close" aria-label="Close">×</button>
+      <h2>How it works</h2>
+      <h3>Your photographs</h3>
+      <p>
+        A small model runs in your browser. It compares visual patterns with 48
+        broad regions learned from street photos. Your photo stays on this
+        device. The model ignores GPS metadata and works best on outdoor street
+        scenes.
+      </p>
+      <p id="metrics"></p>
+      <h3>Recorded investigations</h3>
+      <p>
+        These examples replay a separate agent. It examined the scene, proposed
+        places and checked evidence such as signs, daylight and place names.
+        Open the record to see each step, including failed checks. The evidence
+        score measures support from those clues. A high score can still be
+        wrong.
+      </p>
+      <p>
+        Drag the globe or use the arrow keys while it has focus. Use + and − to
+        zoom. Escape closes a photo or skips the flight.
+      </p>
+      <details>
+        <summary>Sources and credits</summary>
+        <p>
+          Earth imagery by NASA Visible Earth. Clouds by
+          <a href="https://www.solarsystemscope.com/textures/"
+            >Solar System Scope</a
+          >
+          under
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          City imagery from Google Maps, Airbus, Data SIO, NOAA, U.S. Navy, NGA,
+          GEBCO and Vexcel Imaging US, Inc. Apartment assets by Poly Haven.
+          Photos from Im2GPS and Mapillary.
+        </p>
+        <a href="https://github.com/leozh0u/vestigo"
+          >Source and evaluation ↗</a
+        >
+      </details>
+    </dialog>
+    <dialog id="viewer">
+      <button class="close" aria-label="Close photograph">×</button
+      ><img alt="Enlarged photograph" />
+    </dialog>
   </body>
 </html>
