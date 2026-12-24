@@ -3,12 +3,6 @@
   "source": "https://raw.githubusercontent.com/leozh0u/vestigo/4024944add847d2fafd0bafcc4c2e2a883e3c5aa/",
   "files": [
     {
-      "path": "opening/intro-3ba8743b3a.mp4",
-      "bytes": 17533172,
-      "sha256": "3ba8743b3a287d02756175b95dc9f83ef9dc344e0d229c6e760660d09b659814",
-      "tracked": true
-    },
-    {
       "path": "textures/CREDIT.txt",
       "bytes": 425,
       "sha256": "a15e9629ed8a98be2bf50d2a157bad11a4f2a1bc63eb4676be47dd10045f5ba6"
@@ -89,9 +83,33 @@
       "tracked": true
     },
     {
-      "path": "opening/compact-193992b7b6.mp4",
-      "bytes": 2352855,
-      "sha256": "193992b7b662de9953c2cf355264d68f0afd30b8c360f86fab9e18ebe44e06eb",
+      "path": "opening/cover.jpg",
+      "bytes": 71516,
+      "sha256": "d7802902deb85ea625dc6301b6768a1a25a75c9155b9a0030d561c3d95cabffb",
+      "tracked": true
+    },
+    {
+      "path": "plex.ttf",
+      "bytes": 128692,
+      "sha256": "5cbc4288c3489acb668caf9bb59fcab8767f961575ad74c1366c40bc43a8cde3",
+      "tracked": true
+    },
+    {
+      "path": "plex-license.txt",
+      "bytes": 4362,
+      "sha256": "d741e57d5f865e294df801f96b7b5161a88b211df65887e4358d271c9fc5fb4f",
+      "tracked": true
+    },
+    {
+      "path": "opening/intro-6776a37354.mp4",
+      "bytes": 20308501,
+      "sha256": "6776a3735415ed494396522b1b1e1d69eb0072d5d7e72003fd7ae90c5b54a51e",
+      "tracked": true
+    },
+    {
+      "path": "opening/compact-766dd365f3.mp4",
+      "bytes": 2542531,
+      "sha256": "766dd365f381a4ea638fdb8906ab688b5205744a11943efae77def92d6660f64",
       "tracked": true
     }
   ]

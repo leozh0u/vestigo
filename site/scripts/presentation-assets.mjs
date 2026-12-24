@@ -34,6 +34,8 @@ for (const asset of lock.files) {
     "regions.json",
     "clouds.jpg",
     "manrope.ttf",
+    "plex.ttf",
+    "plex-license.txt",
     "captures.json",
   ];
   if (
@@ -82,7 +84,11 @@ if (missing.length) {
 const intro = JSON.parse(
   await fs.readFile(path.join(publicDir, "opening/intro.json"), "utf8"),
 );
-if (!lock.files.some((asset) => `/${asset.path}` === intro.src)) {
+if (
+  ![intro.src, intro.compact].every((film) =>
+    lock.files.some((asset) => `/${asset.path}` === film),
+  )
+) {
   throw new Error(
     "The opening manifest does not select a locked presentation asset.",
   );

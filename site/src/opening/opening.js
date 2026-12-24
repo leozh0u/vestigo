@@ -41,19 +41,21 @@ export function startFlight({ motion, onClose, replay = false }) {
   function begin() {
     if (closed || started || !manifest) return;
     started = true;
+    // Ease out of the idle drift from its current pose, even after a long wait.
     const film = root.querySelector(".film");
-    const offset = film.getBoundingClientRect().top;
-    if (video.readyState < 2) skip.firstChild.textContent = "Loading · Skip ";
+    const pose = getComputedStyle(film).transform;
     root.classList.add("playing");
-    film.animate([{ translate: "0 " + offset + "px" }, { translate: "0 0" }], {
-      duration: 850,
-      easing: "ease-out",
-    });
+    if (pose !== "none" && !motion.matches)
+      film.animate([{ transform: pose }, { transform: "none" }], {
+        duration: 1800,
+        easing: "ease-in-out",
+      });
+    if (video.readyState < 2) skip.firstChild.textContent = "Loading · Skip ";
     root.querySelector(".titles").inert = true;
     root.focus({ preventScroll: true });
     portal = new ScreenPortal(video, manifest.portal);
     advanced = performance.now();
-    video.playbackRate = 1.3;
+    video.playbackRate = 1;
     video.play().catch(() => {
       if (!document.hidden) finish();
     });
@@ -134,7 +136,11 @@ export function startFlight({ motion, onClose, replay = false }) {
       1,
       Math.max(0, (video.currentTime - manifest.portal.start + 4) / 4),
     );
-    video.playbackRate = 1 + 0.3 * (1 - u * u * (3 - 2 * u));
+    video.playbackRate =
+      1 +
+      0.38 *
+        Math.min(1, Math.max(0, (video.currentTime - 2) / 2)) *
+        (1 - u * u * (3 - 2 * u));
   };
   watch = setInterval(() => {
     if (
@@ -144,6 +150,8 @@ export function startFlight({ motion, onClose, replay = false }) {
     ) {
       advanced = performance.now();
       lastTime = video.currentTime;
+    } else if (performance.now() - advanced > 60000) {
+      finish();
     } else if (performance.now() - advanced > 14000) {
       if (started) skip.firstChild.textContent = "Buffering · Skip ";
       else enter.firstChild.textContent = "Still loading ";
@@ -161,17 +169,6 @@ export function startFlight({ motion, onClose, replay = false }) {
         throw Error();
       manifest = data;
       video.muted = true;
-      const frame = () => {
-        const height = Math.max(innerHeight, (innerWidth * 9) / 16);
-        const portrait = innerWidth <= 760 && innerHeight > innerWidth;
-        const ratio = portrait
-          ? Math.min(innerWidth * 0.86, innerHeight * 0.44)
-          : Math.min(innerWidth * 0.47, innerHeight * 0.78);
-        video.style.setProperty("--scale", ratio / (height * 0.77));
-        video.style.setProperty("--width", (height * 16) / 9 + "px");
-      };
-      frame();
-      window.addEventListener("resize", frame, { signal });
       const connection = navigator.connection;
       const slow =
         performance.now() - fetchStart > 1250 ||

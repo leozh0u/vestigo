@@ -38,12 +38,12 @@ try {
         quality: 94,
       });
   };
-  if (process.env.COMPACT)
-    await page.evaluateOnNewDocument(() => {
+  if (!process.env.VESTIGO_URL || process.env.COMPACT)
+    await page.evaluateOnNewDocument((compact) => {
       Object.defineProperty(navigator, "connection", {
-        value: { saveData: true },
+        value: { saveData: compact, downlink: 20 },
       });
-    });
+    }, Boolean(process.env.COMPACT));
   await page.setViewport({ width: 1280, height: 760 });
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
   await page.waitForSelector(".decoded", {
@@ -51,10 +51,15 @@ try {
   });
   if (process.env.COMPACT)
     assert(await page.$eval("video", (v) => v.src.startsWith("blob:")));
+  if (!process.env.VESTIGO_URL)
+    assert.equal(
+      await page.$eval("video", (v) => v.videoWidth),
+      process.env.COMPACT ? 768 : 1280,
+    );
   await sleep(1100);
   await shot("welcome");
   await page.click(".enter");
-  for (const time of [1, 8, 14, 16.95, 18.85, 21.3, 22.47, 22.91]) {
+  for (const time of [1, 4.4, 8, 14, 16.95, 18.85, 20.5, 21.65, 22.12, 22.38]) {
     await page.waitForFunction(
       (t) => document.querySelector("video")?.currentTime >= t,
       { timeout: process.env.VESTIGO_URL ? 150000 : 30000 },
@@ -66,10 +71,27 @@ try {
   await page.waitForSelector(".opening", { hidden: true });
   await page.waitForSelector("#stage.ready");
   await shot("arrival");
+  assert.equal(
+    await page.$$eval(
+      ".field-layer",
+      (layers) =>
+        layers.filter((layer) =>
+          getComputedStyle(layer).backgroundImage.startsWith("url("),
+        ).length,
+    ),
+    4,
+  );
+  assert.equal(await page.$$eval(".typed", (lines) => lines.length), 9);
+  assert.equal(await page.$(".opening-live-stage"), null);
+  assert.equal(await page.$eval("#ui", (ui) => ui.inert), false);
   assert.equal(await page.$$eval(".photo", (els) => els.length), 24);
   await page.click("#replay");
   await page.waitForSelector(".playing");
   await page.keyboard.press("Escape");
+  await page.waitForSelector(".opening", { hidden: true });
+  await page.click("#replay");
+  await page.waitForSelector(".skip");
+  await page.click(".skip");
   await page.waitForSelector(".opening", { hidden: true });
   await page.click("#gallery button");
   await page.click("#gallery button:nth-child(2)");
@@ -89,6 +111,14 @@ try {
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForSelector(".photo");
   assert.equal(await page.$(".opening"), null);
+  assert.equal(await page.$(".typed"), null);
+  assert.equal(
+    await page.$eval(
+      ".field-layer",
+      (layer) => getComputedStyle(layer).animationName,
+    ),
+    "none",
+  );
   for (const [i, entry] of entries.entries()) {
     await page.evaluate(
       (i) => document.querySelectorAll(".photo")[i].click(),

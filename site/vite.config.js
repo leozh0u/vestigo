@@ -10,9 +10,14 @@ export default defineConfig({
       apply: "build",
       writeBundle({ dir }) {
         const folder = resolve(dir, "opening");
-        const { src } = JSON.parse(readFileSync(resolve(folder, "intro.json")));
+        const { src, compact } = JSON.parse(
+          readFileSync(resolve(folder, "intro.json")),
+        );
         for (const file of readdirSync(folder)) {
-          if (/^intro-[a-f0-9]+\.mp4$/.test(file) && src !== "/opening/" + file)
+          if (
+            /^(intro|compact)-[a-f0-9]+\.mp4$/.test(file) &&
+            ![src, compact].includes("/opening/" + file)
+          )
             unlinkSync(resolve(folder, file));
         }
       },

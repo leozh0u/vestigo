@@ -1,3 +1,5 @@
+import { mountField } from "./ui/field.js";
+import { mountTyping } from "./ui/typing.js";
 import { Atlas } from "./globe/atlas.js";
 import { startFlight } from "./opening/opening.js";
 import { TraceLoader } from "./sequence/loader.js";
@@ -101,7 +103,8 @@ function flight(replay) {
     replay,
     onClose: () => {
       finishFlight = null;
-      atlas?.resize();
+      // The canvas never changes size during the handoff. Calling setSize
+      // here clears its drawing buffer for a frame.
     },
   });
 }
@@ -329,6 +332,21 @@ async function load() {
   rail();
 }
 load();
+
+let typing = [];
+function ambient() {
+  typing.forEach((line) => line.stop());
+  document.querySelector(".field-typed").replaceChildren();
+  typing = mountTyping();
+}
+motion.addEventListener("change", ambient);
+document.fonts
+  .load('13px "IBM Plex Mono"')
+  .catch(() => [])
+  .then(() => {
+    mountField();
+    ambient();
+  });
 
 const regions = () => json("/regions.json");
 $("about").onclick = async () => {

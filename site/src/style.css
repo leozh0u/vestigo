@@ -13,7 +13,8 @@
   --pad: clamp(24px, 5vw, 100px);
   --rail: clamp(80px, 12vh, 144px);
   --foot: calc(var(--rail) + 104px);
-  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --live: #f5c484;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 * {
   box-sizing: border-box;
@@ -77,8 +78,7 @@ button:disabled {
     #02050a 75%
   );
 }
-.field:before,
-.titles:before {
+.field:before {
   content: "";
   position: absolute;
   inset: 0;
@@ -125,21 +125,18 @@ header {
   z-index: 2;
 }
 .brand {
-  font-size: 24px;
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  gap: 11px;
+  font-size: 16px;
+  letter-spacing: 0.16em;
+  gap: 9px;
 }
 .brand svg {
-  width: 33px;
+  width: 28px;
+  height: 28px;
   fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
 }
 nav {
   gap: 32px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
 }
 nav button {
   min-height: 40px;
@@ -175,37 +172,22 @@ h3,
 p {
   margin: 0;
 }
-h1 {
-  font-size: clamp(48px, min(6.55vw, 10.5vh), 120px);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  margin: 22px 0;
-  font-weight: 600;
-}
-.welcome p,
-.titles p {
-  color: var(--sub);
-  font-size: clamp(16px, 1.3vw, 21px);
-  max-width: 33ch;
-  margin-bottom: 30px;
-  text-wrap: balance;
-}
 .primary {
-  border-radius: 80px;
-  padding: 15px 25px;
-  gap: 14px;
-  background: var(--ink);
+  font-size: 14px;
+  letter-spacing: -0.018em;
+  gap: 12px;
+  border-radius: 3px;
+  min-height: 48px;
+  padding: 12px 20px;
+  background: #f1ede4;
   color: #090f17;
-  font-size: 15px;
-  font-weight: 750;
-  min-height: 52px;
 }
 .primary:hover {
   color: #05090f;
   background: var(--gold);
 }
 .primary span {
-  font-size: 24px;
+  font-size: 19px;
   font-weight: 450;
   line-height: 0.9;
 }
@@ -256,8 +238,8 @@ footer {
   gap: 10px;
 }
 .rail-head strong {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.01em;
 }
 #count {
   color: var(--sub);
@@ -279,7 +261,7 @@ footer {
   aspect-ratio: 1.48;
   flex: none;
   scroll-snap-align: start;
-  border-radius: 6px;
+  border-radius: 2px;
   overflow: hidden;
 }
 .photo img,
@@ -479,33 +461,29 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: center;
+  transform-origin: 65% 28%;
+}
+.opening:not(.playing) .film {
+  animation: drift 12s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: scale(1.045);
+  }
 }
 .opening video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   flex: none;
-  width: var(--width, 100vw);
-  height: auto;
-  opacity: 0;
-  transition: none;
-  transform: translate(20vw, -3vh) scale(var(--scale));
-}
-.opening.decoded video {
-  opacity: 1;
 }
 .opening:before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
-  background:
-    linear-gradient(
-      90deg,
-      #03070e 21%,
-      transparent 56%,
-      transparent 89%,
-      #03070e
-    ),
-    linear-gradient(#03070e, transparent 18%, transparent 80%, #03070e);
-  transition: opacity 0.7s;
+  background: linear-gradient(90deg, rgba(0, 4, 9, 0.36), transparent 57%);
+  transition: opacity 0.5s;
   pointer-events: none;
 }
 .titles {
@@ -516,15 +494,6 @@ dialog::backdrop {
     opacity 0.34s,
     transform 0.55s;
 }
-.titles:before {
-  inset: -100vh -100vw;
-  z-index: -1;
-}
-.titles h1 {
-  font-size: clamp(80px, 10.5vw, 190px);
-  font-weight: 550;
-  margin: 16px 0 40px;
-}
 .skip {
   position: absolute;
   right: var(--pad);
@@ -532,18 +501,17 @@ dialog::backdrop {
   z-index: 3;
   gap: 12px;
   padding: 11px 17px;
-  border-radius: 30px;
-  font-size: 14px;
-  background: #050910a6;
+  font-size: 12px;
+  white-space: nowrap;
+  background: #03070e77;
+  border-radius: 2px;
 }
 .playing .titles {
   opacity: 0;
   transform: translateY(-57%);
   pointer-events: none;
 }
-.playing video {
-  transform: none;
-}
+
 .playing:before {
   opacity: 0;
 }
@@ -552,6 +520,15 @@ dialog::backdrop {
   transform-origin: 0 0;
   background: #03070e;
   z-index: 3;
+}
+.opening-live-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: var(--reflection, 0);
+  background: linear-gradient(125deg, #edbc872e, #211b1844 53%, #09070342);
 }
 .screen-portal-active .opening {
   background: transparent;
@@ -571,43 +548,18 @@ dialog::backdrop {
   header {
     top: 14px;
   }
-  .brand {
-    font-size: 20px;
-    gap: 7px;
-  }
-  .brand svg {
-    width: 26px;
-  }
-  nav {
-    gap: 15px;
-    font-size: 12px;
-  }
   .field {
     background: radial-gradient(ellipse at 50% 30%, #142c44, #03070e 62%);
   }
   .welcome {
     top: auto;
-    bottom: var(--foot);
+    bottom: calc(var(--foot) + 3dvh);
     width: 90%;
     transform: none;
-    background: linear-gradient(transparent, #03070ee3 29%, #03070e);
     padding-top: 48px;
-  }
-  .welcome h1 {
-    font-size: clamp(30px, 7.9vw, 54px);
-    margin: 10px 0 16px;
   }
   .welcome h1 br {
     display: none;
-  }
-  .welcome h1 br:after {
-    content: " ";
-  }
-  .welcome p {
-    display: none;
-  }
-  .welcome small {
-    margin: 8px 0 4px;
   }
   .controls {
     right: 4%;
@@ -669,26 +621,18 @@ dialog::backdrop {
     transform: none;
     width: 90%;
   }
-  .titles h1 {
-    font-size: 19vw;
-    margin-bottom: 24px;
-  }
   .opening video {
-    transform: translateY(-16vh) scale(var(--scale));
+    object-position: 65% center;
+    transition: object-position 3.3s ease-in-out;
+  }
+  .playing video {
+    object-position: 50% center;
   }
   .opening:before {
-    background: linear-gradient(
-      #03070e 3%,
-      transparent 19%,
-      transparent 48%,
-      #03070e 69%
-    );
+    background: linear-gradient(transparent 35%, #0009 85%);
   }
   .playing .titles {
     transform: translateY(-15px);
-  }
-  .playing video {
-    transform: none;
   }
   #status {
     top: 65px;
@@ -700,13 +644,6 @@ dialog::backdrop {
   :root {
     --foot: calc(var(--rail) + 74px);
     --rail: 62px;
-  }
-  .welcome p,
-  .welcome small {
-    display: none;
-  }
-  .welcome h1 {
-    margin: 9px 0 16px;
   }
   #case {
     top: 65px;
@@ -752,12 +689,6 @@ dialog::backdrop {
     width: 47%;
     background: none;
   }
-  .welcome h1 {
-    font-size: 34px;
-  }
-  .welcome small {
-    display: none;
-  }
   .controls {
     top: 50px;
     right: 3%;
@@ -771,10 +702,6 @@ dialog::backdrop {
     float: right;
     width: 80px;
     height: 60px;
-  }
-  .titles h1 {
-    font-size: 17vh;
-    margin: 10px 0;
   }
   .titles {
     top: 46%;
@@ -815,8 +742,8 @@ dialog::backdrop {
 }
 #ui {
   background:
-    linear-gradient(90deg, #03070ef5 0%, #03070ed9 29%, transparent 51%),
-    linear-gradient(#03070ed9, transparent 16%, transparent 65%, #03070e 91%);
+    linear-gradient(90deg, #03070e33 0%, #03070e44 29%, transparent 51%),
+    linear-gradient(#03070e70, transparent 16%, transparent 65%, #03070e 91%);
 }
 #ui:has(#case:not([hidden])) {
   background:
@@ -833,7 +760,15 @@ nav button,
   text-shadow: inherit;
 }
 @media (max-width: 760px) and (orientation: portrait) {
-  #ui,
+  #ui {
+    background: linear-gradient(
+      #03070ed9,
+      transparent 15%,
+      transparent 38%,
+      #03070e99 57%,
+      #03070e 76%
+    );
+  }
   #ui:has(#case:not([hidden])) {
     background: linear-gradient(
       #03070ed9,
@@ -847,59 +782,185 @@ nav button,
   header {
     top: 6px;
   }
-  .brand {
-    font-size: 18px;
-  }
   nav {
     gap: 14px;
-    font-size: 12px;
   }
   #position {
     display: none;
   }
 }
-.opening:not(.playing) .film {
-  animation: drift 8s infinite ease-in-out alternate;
-}
-@keyframes drift {
-  to {
-    translate: 0 -1.1vh;
-  }
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url(/plex.ttf) format("truetype");
+  font-display: swap;
+  font-weight: 400;
 }
 .opening:focus {
   outline: none;
 }
-
-.opening:has(.skip:focus-visible) .skip {
-  outline: 2px solid var(--gold);
-}
-
-.opening video {
-  opacity: 1;
-  aspect-ratio: 16/9;
-  --width: max(100vw, 177.778vh);
-  --scale: 1;
-}
-.opening video:not([src]) {
-  width: min(108.5vw, 180vh);
-  transform: translate(20vw, -3vh);
-}
-@media (max-width: 760px) and (orientation: portrait) {
-  .opening video:not([src]) {
-    width: min(198.56vw, 101.59vh);
-    transform: translateY(-16vh);
-  }
+.opening .enter:disabled {
+  opacity: 0.8;
+  cursor: progress;
 }
 @media (prefers-reduced-motion: reduce) {
   #intro {
     display: none;
   }
 }
-.opening .enter:disabled {
-  opacity: 0.88;
-  cursor: progress;
+.field {
+  overflow: hidden;
 }
-
-.playing video {
-  transition: transform 1.15s cubic-bezier(0.3, 0, 0.2, 1);
+.field-layer {
+  position: absolute;
+  inset: -20%;
+  animation: flow linear infinite alternate;
+  will-change: transform;
+}
+.field-layer:nth-child(even) {
+  animation-direction: alternate-reverse;
+}
+@keyframes flow {
+  to {
+    transform: translate3d(-12%, 10%, 0);
+  }
+}
+.field-typed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.typed {
+  position: absolute;
+  top: var(--row);
+  white-space: nowrap;
+  font: 400 11px var(--mono);
+  color: #bde5ee;
+  letter-spacing: 0.025em;
+}
+.typed:after {
+  content: "";
+  display: inline-block;
+  width: 0.5ch;
+  height: 0.89em;
+  margin-left: 0.28ch;
+  background: currentColor;
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.brand,
+nav,
+.rail-head strong,
+.primary,
+.skip,
+.case-tools,
+.titles h1,
+.welcome h1 {
+  font-family: var(--mono);
+  font-weight: 400;
+}
+.titles h1 {
+  font-size: clamp(72px, 8.8vw, 160px);
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+  margin: 0 0 36px;
+}
+.welcome h1 {
+  font-size: clamp(36px, min(5vw, 8.5vh), 96px);
+  line-height: 1.12;
+  letter-spacing: -0.052em;
+  margin: 0 0 36px;
+}
+.welcome h1 span {
+  color: var(--live);
+}
+.enter {
+  flex-direction: row-reverse;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .brand {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 23px;
+    height: 23px;
+  }
+  nav {
+    font-size: 11px;
+    gap: 12px;
+  }
+  .titles h1 {
+    font-size: 18vw;
+    margin-bottom: 24px;
+  }
+  .welcome h1 {
+    font-size: 7.2vw;
+    margin-bottom: 22px;
+    white-space: nowrap;
+  }
+  .primary {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 11px 16px;
+  }
+  .rail-head strong {
+    font-size: 12px;
+  }
+  .field-typed {
+    opacity: 0.78;
+  }
+  .typed:first-child {
+    top: max(54px, 9%);
+  }
+  .typed:nth-child(4),
+  .typed:nth-child(6) {
+    display: none;
+  }
+  .typed:last-child {
+    top: 55%;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .typed:nth-child(7),
+  .typed:last-child {
+    display: none;
+  }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .rail-head {
+    gap: 6px;
+  }
+  .rail-head strong {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .rail-head button {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .typed:nth-child(5),
+  .typed:nth-child(7),
+  .typed:nth-child(9) {
+    display: none;
+  }
+  .titles h1 {
+    font-size: 16vh;
+    margin-bottom: 18px;
+  }
+  .welcome h1 {
+    font-size: min(5vw, 8vh);
+    margin-bottom: 12px;
+  }
+  .primary {
+    min-height: 38px;
+    padding: 8px 16px;
+    font-size: 12px;
+  }
 }

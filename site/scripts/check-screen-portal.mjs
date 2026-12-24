@@ -8,7 +8,8 @@ import {
 const published = JSON.parse(
   fs.readFileSync(new URL("../public/opening/intro.json", import.meta.url)),
 );
-const track = { ...published.portal, start: 3 };
+const track = published.portal;
+assert.equal(track.start + track.frames.length / track.fps, published.seconds);
 assert.equal(track.frames.length, 144);
 const transform = (m, x, y) => [
   (m[0] * x + m[4] * y + m[12]) / (m[3] * x + m[7] * y + 1),
@@ -19,13 +20,20 @@ for (const [w, h] of [
   [1512, 771],
   [390, 844],
   [844, 390],
+  [320, 568],
+  [768, 1024],
+  [3440, 1440],
 ]) {
   for (let frame = 0; frame < 144; frame++) {
     const quad = fitScreen(
-      screenQuad(track, 3 + frame / 24, w, h, 1280, 720),
+      screenQuad(track, track.start + frame / track.fps, w, h, 1280, 720),
       w,
       h,
     );
+    for (const [x, y] of quad) {
+      assert(x >= -0.001 && x <= w + 0.001);
+      assert(y >= -0.001 && y <= h + 0.001);
+    }
     const [bl, br, tr, tl] = quad;
     assert(
       Math.abs(
@@ -68,5 +76,5 @@ assert.equal(
   null,
 );
 console.log(
-  "Portal projection: 576 viewport/frame cases, endpoint identity, and degenerate input pass.",
+  "Portal projection: 1008 viewport/frame cases, endpoint identity, and degenerate input pass.",
 );

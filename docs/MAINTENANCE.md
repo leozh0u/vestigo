@@ -12,7 +12,7 @@ Python 3.12 or newer:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
-.venv/bin/python -m pytest -q
+HF_HUB_OFFLINE=1 .venv/bin/python -m pytest -q -m 'not encoder_integration'
 .venv/bin/python -m vestigo.demo
 .venv/bin/python -m vestigo.demo --scripted
 .venv/bin/python eval/harness.py --dry --max-images 1 --samples 1
@@ -37,7 +37,9 @@ Subsequent checks and builds need no credentials or paid calls.
 Optional classifier integration tests need locally retained checkpoints,
 matching pretrained encoder weights and the ML dependencies. Their absence
 does not prevent the core tests or recorded presentation from running.
-Do not download new weights or rerun training merely to present the project.
+Use `HF_HUB_OFFLINE=1 .venv/bin/python -m pytest -m encoder_integration`
+only when those files are already available. An unrestricted run can trigger
+large downloads through OpenCLIP.
 
 ## Paid execution is a separate decision
 
@@ -97,18 +99,15 @@ deployment commits in the release record.
 
 ## Flight variants
 
-The production film runs for 555 frames at 24 fps. The browser chooses
+The production film runs for 546 frames at 24 fps. The browser chooses
 a smaller encode before playback when the manifest loads slowly, the device
 reports a low downlink or the visitor requests data saving. It buffers that
 version before starting. Both encodes use the same 144 screen poses. Run
 `COMPACT=1 npm run check:browser` after building to exercise the smaller
 version explicitly. Its resolution is 768 × 432. The default is 1280 × 720.
 
-`site/scripts/finish-film.py` takes the retained Blender passes and the city
-plates and writes the full film to `output/flight.mp4`. Generate the compact
-copy and first frame from that master before updating the two manifests.
-
-```sh
-ffmpeg -i output/flight.mp4 -vf scale=768:432 -c:v libx264 -threads 3 -preset slow -crf 26 -maxrate 1200k -bufsize 1700k -movflags +faststart -an output/compact.mp4
-ffmpeg -i output/flight.mp4 -frames:v 1 -q:v 2 output/cover.jpg
-```
+The [opening guide](../site/src/opening/README.md) covers rendering and
+assembly. Both variants use the same frame clock. The browser accelerates
+the middle of the descent and returns to normal speed by the window.
+The film ends inside the display. Review the last six seconds in the
+browser so the live page is visible.

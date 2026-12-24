@@ -136,6 +136,17 @@ export class ScreenPortal {
     const matrix = projectiveMatrix(visible, w, h);
     if (!matrix || !matrix.every(Number.isFinite)) return;
     this.stage.style.transform = `matrix3d(${matrix.join(",")})`;
+    // Sunlight on the display lifts its black level at a distance. Ease
+    // the reflection away as the lens approaches the surface head-on.
+    const extent = Math.max(
+      (visible[1][0] - visible[0][0]) / w,
+      (visible[0][1] - visible[3][1]) / h,
+    );
+    const amount = Math.min(1, Math.max(0, (0.8 - extent) / 0.65));
+    this.stage.style.setProperty(
+      "--reflection",
+      amount * amount * (3 - 2 * amount),
+    );
     const [bl, br, tr, tl] = quad;
     this.video.parentElement.style.clipPath = `polygon(evenodd, 0px 0px, ${w}px 0px, ${w}px ${h}px, 0px ${h}px, 0px 0px, ${tl[0]}px ${tl[1]}px, ${bl[0]}px ${bl[1]}px, ${br[0]}px ${br[1]}px, ${tr[0]}px ${tr[1]}px, ${tl[0]}px ${tl[1]}px)`;
   }
