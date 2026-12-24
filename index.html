@@ -12,6 +12,12 @@
       name="description"
       content="Explore the clues behind a photograph’s location, compare the guess with its recorded coordinates, or try a private analysis on your device."
     />
+    <link
+      rel="preload"
+      as="image"
+      href="/opening/cover.jpg"
+      media="(prefers-reduced-motion: no-preference)"
+    />
     <link rel="canonical" href="https://vestigo.earth/" />
     <meta property="og:title" content="Vestigo — Where was this taken?" />
     <meta property="og:image" content="https://vestigo.earth/card.jpg" />
@@ -25,10 +31,47 @@
       type="font/ttf"
       crossorigin
     />
-    <script type="module" crossorigin src="/assets/index-DctJwAI2.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DQtgMqbA.css">
+    <script type="module" crossorigin src="/assets/index-pnBg37NZ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D7-QARoD.css">
   </head>
   <body>
+    <script>
+      // A visitor can bypass the poster while the module graph downloads.
+      document.addEventListener("click", function earlySkip(e) {
+        if (
+          e.target.closest("#intro .skip") &&
+          !document.body.classList.contains("cinema")
+        ) {
+          document.querySelector("#intro").hidden = true;
+          document.removeEventListener("click", earlySkip);
+        }
+      });
+    </script>
+    <section
+      id="intro"
+      class="opening"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Flight to Manhattan"
+    >
+      <div class="film">
+        <video
+          poster="/opening/cover.jpg"
+          muted
+          playsinline
+          preload="auto"
+        ></video>
+      </div>
+      <div class="titles">
+        <span class="eyebrow"><i></i> A study in geolocation</span>
+        <h1>Vestigo</h1>
+        <button class="primary enter" disabled>
+          Loading flight <span>↗</span>
+        </button>
+      </div>
+      <button class="skip">Skip intro <span>→</span></button>
+    </section>
+    <noscript>JavaScript is required to explore Vestigo.</noscript>
     <div class="field" aria-hidden="true"></div>
     <canvas
       id="stage"
